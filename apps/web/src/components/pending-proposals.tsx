@@ -25,9 +25,7 @@ export async function PendingProposals() {
               title={`${formatAmount(proposal.amount)} USDC`}
               bubble={`${agent} to ${dnsDecode(proposal.payeeName)}`}
             >
-              <p className="mt-4 text-sm">
-                Above the automatic limit. Only {parentName(agent)} can approve or reject it.
-              </p>
+              <p className="mt-4 text-sm">{parentName(agent)} decides.</p>
               <ProposalDecision id={proposal.id.toString()} />
             </NameCard>
           </li>

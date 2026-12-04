@@ -25,11 +25,7 @@ async function MemberCard({ member }: Readonly<{ member: FleetMember }>) {
     <li>
       <NameCard
         tone={tone}
-        kicker={
-          member.parent === null
-            ? 'Root'
-            : `${ROLE_BY_DEPTH[depth] ?? 'Agent'}, below ${member.name.split('.').slice(1).join('.')}`
-        }
+        kicker={ROLE_BY_DEPTH[depth] ?? 'Agent'}
         title={member.name.split('.', 1)[0] ?? member.name}
         bubble={member.name}
       >
@@ -57,17 +53,15 @@ async function MemberCard({ member }: Readonly<{ member: FleetMember }>) {
           <dl className="mt-4 space-y-1 text-sm">
             {member.parent !== null && (
               <div className="flex justify-between gap-3">
-                <dt>Pays without asking</dt>
+                <dt>Automatic</dt>
                 <dd className="tabular-nums">up to {formatAmount(autoLimit)} USDC</dd>
               </div>
             )}
             <div className="flex justify-between gap-3">
-              <dt>Resolves to</dt>
+              <dt>Address</dt>
               <dd className="font-mono">
                 {member.address === null ? (
-                  <span className="font-sans font-medium text-red-800">
-                    nothing, branch cut off
-                  </span>
+                  <span className="font-sans font-medium text-red-800">cut off</span>
                 ) : (
                   <a
                     href={`${EXPLORER_URL}/address/${member.address}`}

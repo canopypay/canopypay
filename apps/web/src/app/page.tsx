@@ -1,4 +1,3 @@
-import { deployment } from '@canopypay/sdk';
 import { Suspense } from 'react';
 
 import { FleetTree } from '@/components/fleet-tree';
@@ -21,10 +20,7 @@ export default function DashboardPage() {
       <h1 className="mt-3 max-w-4xl font-serif text-6xl leading-none tracking-tight sm:text-8xl">
         The fleet.
       </h1>
-      <p className="mt-6 max-w-xl text-lg text-soft">
-        The budget tree is the name tree. Every name below {deployment.rootName} spends from the
-        budget of the name above it.
-      </p>
+      <p className="mt-6 max-w-xl text-lg text-soft">The budget tree is the name tree.</p>
 
       <section className="mt-20" aria-labelledby="fleet-heading">
         <SectionHead id="fleet-heading" step="01 / 03" title="Names and budgets" />

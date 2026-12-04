@@ -42,11 +42,7 @@ export async function PayAttempts() {
                 <span className="text-soft"> to </span>
                 <span className="font-medium">{attempt.payeeName}</span>
               </p>
-              {attempt.isSwap && (
-                <p className="mt-1 text-sm text-soft">
-                  Swapped on Uniswap to the token the payee prefers.
-                </p>
-              )}
+              {attempt.isSwap && <p className="mt-1 text-sm text-soft">Swapped on Uniswap</p>}
               {attempt.reason !== null && (
                 <p className="mt-1 text-sm text-rose-300">{attempt.reason}</p>
               )}
@@ -56,7 +52,7 @@ export async function PayAttempts() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Transaction in block {attempt.block}
+                Block {attempt.block}
               </a>
             </div>
             <p className="font-serif text-3xl leading-none tabular-nums max-sm:col-span-2">
