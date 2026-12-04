@@ -2,6 +2,7 @@ export { agentIdOf } from './deployment.ts';
 export { type Deployment, deployment, TOKEN_DECIMALS } from './deployment.ts';
 export { decodeRefusal, type Refusal, refusalFromError } from './errors.ts';
 export { type FleetMember, readFleet, readFleetNames } from './fleet.ts';
+export { factoryAbi } from './generated/factory-abi.ts';
 export { guardAbi } from './generated/guard-abi.ts';
 export {
   allocate,
@@ -26,5 +27,23 @@ export {
   verifyIdentity,
 } from './identity.ts';
 export { dnsDecode, dnsEncode, nodeOf, parentName } from './names.ts';
+export {
+  fundTreasury,
+  isLabelAvailable,
+  launchOrganisation,
+  loadDeployment,
+  type Organisation,
+  readCommitmentAge,
+  readOrganisationsOf,
+  reserveName,
+  type Terms,
+} from './organisation.ts';
 export { resolveAddress, resolveText } from './resolve.ts';
-export { findRegistry, type SpawnArgs, spawnChild } from './spawn.ts';
+export {
+  allowPayee,
+  createName,
+  findRegistry,
+  type NameArgs,
+  type SpawnArgs,
+  spawnChild,
+} from './spawn.ts';

@@ -13,7 +13,8 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "verify": "pnpm --filter @canopypay/sdk verify",
-    "proposal": "pnpm --filter @canopypay/sdk proposal"
+    "proposal": "pnpm --filter @canopypay/sdk proposal",
+    "launch": "pnpm --filter @canopypay/sdk launch"
   },
   "prettier": "@canopypay/config/prettier",
   "devDependencies": {
