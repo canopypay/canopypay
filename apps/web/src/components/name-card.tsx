@@ -25,7 +25,7 @@ function hash(text: string): number {
 function Identicon({ seed, ink }: Readonly<{ seed: string; ink: string }>) {
   const bits = hash(seed);
   return (
-    <div aria-hidden="true" className="grid size-20 shrink-0 grid-cols-5 gap-0.5 sm:size-24">
+    <div aria-hidden="true" className="grid size-14 shrink-0 grid-cols-5 gap-0.5">
       {Array.from({ length: GRID * GRID }, (_, index) => {
         const column = index % GRID;
         const row = Math.floor(index / GRID);
@@ -50,16 +50,15 @@ export function NameCard({ tone, kicker, title, bubble, children }: Readonly<Nam
   return (
     <article className="flex h-full flex-col rounded-2xl p-6 text-[#16202a]" style={{ background }}>
       <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="font-mono text-xs font-semibold tracking-wider uppercase">{kicker}</p>
-          <h3 className="mt-3 font-serif text-4xl leading-none tracking-tight break-words">
-            {title}
-          </h3>
-        </div>
+        <p className="font-mono text-xs font-semibold tracking-wider uppercase">{kicker}</p>
         <Identicon seed={bubble} ink={ink} />
       </div>
+      {/* The title has the full width, so a long label wraps only when it must. */}
+      <h3 className="mt-3 font-serif text-4xl leading-none tracking-tight [overflow-wrap:anywhere]">
+        {title}
+      </h3>
       <p
-        className="mt-6 self-start rounded-md px-3 py-1.5 font-mono text-sm font-semibold break-words text-white"
+        className="mt-5 max-w-full self-start rounded-md px-3 py-1.5 font-mono text-sm font-semibold [overflow-wrap:anywhere] text-white"
         style={{ background: ink }}
       >
         {bubble}
