@@ -22,8 +22,12 @@ interface IMintable is IERC20 {
 /// @notice Registers the fleet on ENSv2 Sepolia and deploys the Guard.
 /// @dev ENS registration is commit and reveal, so this runs in two steps at least one minute
 /// apart:
-///   forge script script/Deploy.s.sol --sig "commit()" --rpc-url sepolia --broadcast
-///   forge script script/Deploy.s.sol --sig "deploy()" --rpc-url sepolia --broadcast
+///   forge script script/Deploy.s.sol --sig "commit()" --rpc-url sepolia --broadcast \
+///     --slow --gas-estimate-multiplier 500
+///   forge script script/Deploy.s.sol --sig "deploy()" --rpc-url sepolia --broadcast \
+///     --slow --gas-estimate-multiplier 500
+/// The multiplier is required: proxy deployments through the VerifiableFactory need about
+/// four times the gas that the local simulation reports.
 /// Environment: DEPLOYER_PRIVATE_KEY, ROOT_LABEL, OPS_AGENT, SUPPLIER, REGISTRATION_SECRET.
 contract Deploy is Script, FleetBuilder {
     uint64 private constant YEAR = 365 days;
