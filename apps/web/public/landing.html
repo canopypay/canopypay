@@ -246,14 +246,17 @@
         top: calc(130 * var(--f));
         width: calc(280 * var(--f));
         height: calc(380 * var(--f));
-        padding: calc(26 * var(--f));
+        /* Content stays in the top left: the second headline word covers the rest of the card. */
+        padding: calc(22 * var(--f));
         border-radius: calc(28 * var(--f));
         background: #f7f7f5;
       }
       .pixels {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
-        gap: calc(8 * var(--f));
+        gap: calc(6 * var(--f));
+        width: calc(124 * var(--f));
+        margin-top: calc(12 * var(--f));
       }
       .pixels i {
         aspect-ratio: 1;
@@ -261,9 +264,9 @@
         background: var(--c);
       }
       .card p {
-        margin-top: calc(20 * var(--f));
         font-family: var(--mono);
-        font-size: calc(17 * var(--f));
+        font-size: calc(15 * var(--f));
+        white-space: nowrap;
         color: var(--c);
       }
       .base {
@@ -680,9 +683,11 @@
           element(
             'div',
             'fig main',
-            `<div class="base"></div><div class="card"><div class="pixels">${[...v.pixels]
+            `<div class="base"></div><div class="card"><p>${v.role}</p><div class="pixels">${[
+              ...v.pixels,
+            ]
               .map((bit) => `<i style="opacity:${bit === '1' ? 1 : 0.14}"></i>`)
-              .join('')}</div><p>${v.role}</p></div><div class="bubble">${v.name}</div>`,
+              .join('')}</div></div><div class="bubble">${v.name}</div>`,
           ),
           v.ink,
         ),
