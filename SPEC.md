@@ -31,24 +31,24 @@ One contract holds the money and reads all of this from ENS at payment time.
 
 ## 3. Prizes targeted
 
-| Prize | Requirement | How Canopy meets it |
-|---|---|---|
-| **ENS: AI Agents with ENSv2 ($5,000, four places)**, primary | ENS must visibly improve identity/discoverability; names on Sepolia or Mainnet that resolve; functional demo, no hard-coded values; live demo link | The product does not exist without ENS: authority, budgets, payees and revocation are all the name tree. See the brief mapping below |
-| **Uniswap: Build with Uniswap ($3,000)**, secondary | Integrate the Uniswap stack; public repo; `FEEDBACK.md`; feedback form | Payees declare the asset they want in their name; if the treasury holds something else, the Guard swaps through Uniswap and pays in one transaction |
-| Third partner | None | Left empty unless the core is finished early. Do not spread thin |
+| Prize                                                        | Requirement                                                                                                                                        | How Canopy meets it                                                                                                                                 |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ENS: AI Agents with ENSv2 ($5,000, four places)**, primary | ENS must visibly improve identity/discoverability; names on Sepolia or Mainnet that resolve; functional demo, no hard-coded values; live demo link | The product does not exist without ENS: authority, budgets, payees and revocation are all the name tree. See the brief mapping below                |
+| **Uniswap: Build with Uniswap ($3,000)**, secondary          | Integrate the Uniswap stack; public repo; `FEEDBACK.md`; feedback form                                                                             | Payees declare the asset they want in their name; if the treasury holds something else, the Guard swaps through Uniswap and pays in one transaction |
+| Third partner                                                | None                                                                                                                                               | Left empty unless the core is finished early. Do not spread thin                                                                                    |
 
 Mapping to the ENS brief:
 
-| Brief | In Canopy |
-|---|---|
-| A name others can find, verify, pay | Payments go to names only; payer and payee are both resolved and checked |
-| Fleet as a subtree; spawn new agents | Each agent is a subname; an agent spawns children under its own name with a slice of its budget |
-| Prune the weak ones | Removing or zeroing a name revokes the whole branch; stretch: auto-prune idle or repeatedly refused agents |
+| Brief                                                             | In Canopy                                                                                                  |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| A name others can find, verify, pay                               | Payments go to names only; payer and payee are both resolved and checked                                   |
+| Fleet as a subtree; spawn new agents                              | Each agent is a subname; an agent spawns children under its own name with a slice of its budget            |
+| Prune the weak ones                                               | Removing or zeroing a name revokes the whole branch; stretch: auto-prune idle or repeatedly refused agents |
 | Enhanced Access Control: delegate rights to edit specific records | One resolver per agent; the agent may write only its own `status` text key; address records are owner-only |
-| Publish what an agent does, reachable over MCP/A2A | ENSIP-26 `agent-context` and `agent-endpoint[...]` on every agent name |
-| Link the name to an onchain agent registry | ENSIP-25 record ↔ ERC-8004 entry, checked both ways by the dashboard |
-| Accounts it operates, with signed consent | Stretch: ENSIP-28 for the agent's operating key |
-| Preferred assets and chains | ENSIP-31 `payment-preference` on payee names; drives the Uniswap swap |
+| Publish what an agent does, reachable over MCP/A2A                | ENSIP-26 `agent-context` and `agent-endpoint[...]` on every agent name                                     |
+| Link the name to an onchain agent registry                        | ENSIP-25 record ↔ ERC-8004 entry, checked both ways by the dashboard                                       |
+| Accounts it operates, with signed consent                         | Stretch: ENSIP-28 for the agent's operating key                                                            |
+| Preferred assets and chains                                       | ENSIP-31 `payment-preference` on payee names; drives the Uniswap swap                                      |
 
 ## 4. Architecture
 
@@ -152,18 +152,18 @@ This is what separated shortlisted projects from the rest in the NEAR hackathon 
 
 Classic track: no project code before Fri 4 Dec 00:00 WIB. Commit small and often.
 
-| # | Step | Done when |
-|---|---|---|
-| 0 | **Risk tests** (§7) | Each unknown answered yes/no |
-| 1 | `Guard` + Foundry tests for every named error | Tests pass against a fork of Sepolia |
-| 2 | ENS fleet on Sepolia: parent, two agent subnames with own resolvers, payee names, roles | Names resolve; agent can write only `status` |
-| 3 | Deploy Guard; `allocate` and `pay` end to end | Paid and refused transactions on Sepolia |
-| 4 | Agents: `ops` paying from a task; spawning `research` | Agent-initiated payment and spawn |
-| 5 | Dashboard, deployed | Works from a name alone |
-| 6 | Proof kit: `/rob`, published key, `npm run verify` | A stranger can run all three |
-| 7 | ERC-8004 + ENSIP-25/26 records | Dashboard shows the link verified |
-| 8 | Uniswap `payWithSwap` + ENSIP-31, `FEEDBACK.md`, feedback form | Swap-and-pay transaction on Sepolia |
-| 9 | README, video, submission | Submitted before Mon 7 Dec 00:00 WIB |
+| #   | Step                                                                                    | Done when                                    |
+| --- | --------------------------------------------------------------------------------------- | -------------------------------------------- |
+| 0   | **Risk tests** (§7)                                                                     | Each unknown answered yes/no                 |
+| 1   | `Guard` + Foundry tests for every named error                                           | Tests pass against a fork of Sepolia         |
+| 2   | ENS fleet on Sepolia: parent, two agent subnames with own resolvers, payee names, roles | Names resolve; agent can write only `status` |
+| 3   | Deploy Guard; `allocate` and `pay` end to end                                           | Paid and refused transactions on Sepolia     |
+| 4   | Agents: `ops` paying from a task; spawning `research`                                   | Agent-initiated payment and spawn            |
+| 5   | Dashboard, deployed                                                                     | Works from a name alone                      |
+| 6   | Proof kit: `/rob`, published key, `npm run verify`                                      | A stranger can run all three                 |
+| 7   | ERC-8004 + ENSIP-25/26 records                                                          | Dashboard shows the link verified            |
+| 8   | Uniswap `payWithSwap` + ENSIP-31, `FEEDBACK.md`, feedback form                          | Swap-and-pay transaction on Sepolia          |
+| 9   | README, video, submission                                                               | Submitted before Mon 7 Dec 00:00 WIB         |
 
 Cut order if short on time: step 8 (and with it the Uniswap prize) → agent-initiated spawning (do it from a script) → ERC-8004. Steps 1 to 6 are the submission.
 
@@ -173,12 +173,12 @@ Stretch after step 9 is safe: ENSIP-28 signed consent for agent keys; auto-prune
 
 Judged from documentation only; nothing has been executed.
 
-| Unknown | Test | If it fails |
-|---|---|---|
-| Can a contract on Sepolia resolve an ENSv2 name onchain through the Universal Resolver (no offchain lookup revert), and at what gas cost per resolution? | 20-line contract calling `resolve(dnsName, addr(node))` | Call the name's resolver directly; last resort, an owner-run updater writes resolved addresses into the Guard (weaker ENS story) |
-| Can a plain key (not a contract) register subnames and deploy per-agent resolvers, and hold the registrar role on a subregistry? | Register parent, create one subname with its own resolver, grant the `status` setter role, have the agent key spawn a child | Owner script spawns children on the agent's request |
-| Is there a usable Uniswap pool on Sepolia for the tokens we hold? | Quote and swap once | Create our own pool with test tokens, or drop step 8 |
-| Does removing a subname/subregistry stop its descendants resolving? | Remove `ops`, resolve `research.ops…` | Not required: the ancestor walk already fails when `ops` resolves to zero. Zero the address record instead |
+| Unknown                                                                                                                                                  | Test                                                                                                                        | If it fails                                                                                                                      |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Can a contract on Sepolia resolve an ENSv2 name onchain through the Universal Resolver (no offchain lookup revert), and at what gas cost per resolution? | 20-line contract calling `resolve(dnsName, addr(node))`                                                                     | Call the name's resolver directly; last resort, an owner-run updater writes resolved addresses into the Guard (weaker ENS story) |
+| Can a plain key (not a contract) register subnames and deploy per-agent resolvers, and hold the registrar role on a subregistry?                         | Register parent, create one subname with its own resolver, grant the `status` setter role, have the agent key spawn a child | Owner script spawns children on the agent's request                                                                              |
+| Is there a usable Uniswap pool on Sepolia for the tokens we hold?                                                                                        | Quote and swap once                                                                                                         | Create our own pool with test tokens, or drop step 8                                                                             |
+| Does removing a subname/subregistry stop its descendants resolving?                                                                                      | Remove `ops`, resolve `research.ops…`                                                                                       | Not required: the ancestor walk already fails when `ops` resolves to zero. Zero the address record instead                       |
 
 ## 8. Verified facts (checked 3 Dec 2026)
 
