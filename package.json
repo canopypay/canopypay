@@ -6,7 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "format": "prettier --write .",
+    "format": "prettier --write . && forge fmt --root packages/contracts",
     "format:check": "prettier --check .",
     "prepare": "husky",
     "lint": "eslint . --max-warnings 0",

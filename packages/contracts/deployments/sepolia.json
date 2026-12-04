@@ -1,8 +1,8 @@
 {
   "chainId": 11155111,
   "deployedAt": "2026-12-04",
-  "guard": "0xA0FcC55310AFBDC6b1C024406DD22B16150B158c",
-  "guardDeployBlock": 12267488,
+  "guard": "0xE8B23FD668180B46B37b2501d89E0B78f4153055",
+  "guardDeployBlock": 12267754,
   "token": "0x240B0316dF57887DBBE58B586508B19e633A14AA",
   "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
   "owner": "0x3B4f0135465d444a5bD06Ab90fC59B73916C85F5",
@@ -19,11 +19,25 @@
     },
     "dataco.canopypay.eth": {
       "role": "payee",
-      "address": "0xBD89Ee9C14a703CA7Dd0C9eA9b31562b9DD1D595"
+      "address": "0xBD89Ee9C14a703CA7Dd0C9eA9b31562b9DD1D595",
+      "preferredToken": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+    },
+    "research.ops.canopypay.eth": {
+      "role": "agent",
+      "address": "0xac48b3Aa445598155975F5404B7CEA0b74aA9356"
     }
   },
   "firstTransactions": {
-    "paid": "0x7a05c341536bd7ee8ee3e305f37d2bea5296b0e555d5d521a12edbb30240970b",
-    "refusedPayeeNotAllowed": "0xba5724d724eea0a86bcc1bd93398112ad89911092c4094adc01b1bf49030de0d"
+    "paid": "0x62bb640c5f6743d47f19a82bff1463d3ef291171ecc01dedaa678c6acfb6e5e0",
+    "paidWithSwap": "0x3c59de160d9d72bd86a64716085e8aa07e058ad416c6cbe953f9b4a6598b9a78",
+    "refusedPayeeNotAllowed": "0xa035cc35a7df2453648ba006d9092fd54fe80d027bb6c71636fca5b6cc6bf7af",
+    "paidThreeLevels": "0xd501d3a36ed586cf053d7e91459ba5279ea63704866715b7dd110e3269b88296"
+  },
+  "previousGuards": ["0xA0FcC55310AFBDC6b1C024406DD22B16150B158c"],
+  "uniswap": {
+    "swapRouter": "0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E",
+    "pool": "0xe4272Dbd88f49402789deBc46Ac3f89F3955EF48",
+    "poolFee": 3000,
+    "weth": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
   }
 }
