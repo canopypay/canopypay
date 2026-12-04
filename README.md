@@ -132,7 +132,7 @@ An agent, from `packages/agents`: copy `.env.example` to `.env`, fill it in, the
 
 This project was built during the hackathon with AI assistance. Claude (Anthropic), through Claude Code, wrote most of the code and documentation under the direction and review of the team, working from [`SPEC.md`](SPEC.md). Commits made with its help carry a `Co-Authored-By` line.
 
-The landing page follows the layout and motion of the MotionSites "Art Toys" template, with its own figures, copy and colours. Third-party code: OpenZeppelin Contracts, forge-std, viem, Next.js and Zod. The Guard talks to the ENSv2 contracts deployed on Sepolia by ENS Labs; none of their code is copied here.
+The landing page follows the layout and motion of the MotionSites "The Toy Vault" (card tunnel) template, with its own cards, copy and colours drawn in the browser; the walking figure is the template's hosted model. Third-party code: OpenZeppelin Contracts, forge-std, viem, Next.js and Zod. The Guard talks to the ENSv2 contracts deployed on Sepolia by ENS Labs; none of their code is copied here.
 
 ## License
 
