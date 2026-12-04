@@ -82,26 +82,6 @@ export const factoryAbi = [
   },
   {
     type: 'function',
-    name: 'create',
-    inputs: [
-      { name: 'rootName', type: 'bytes', internalType: 'bytes' },
-      {
-        name: 'terms',
-        type: 'tuple',
-        internalType: 'struct GuardFactory.Terms',
-        components: [
-          { name: 'rootLimit', type: 'uint128', internalType: 'uint128' },
-          { name: 'rootPeriod', type: 'uint64', internalType: 'uint64' },
-          { name: 'payeeCooldown', type: 'uint64', internalType: 'uint64' },
-          { name: 'treasury', type: 'uint256', internalType: 'uint256' },
-        ],
-      },
-    ],
-    outputs: [{ name: '', type: 'address', internalType: 'contract Guard' }],
-    stateMutability: 'nonpayable',
-  },
-  {
-    type: 'function',
     name: 'launch',
     inputs: [
       { name: 'label', type: 'string', internalType: 'string' },
