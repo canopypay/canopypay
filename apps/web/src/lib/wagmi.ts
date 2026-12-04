@@ -1,14 +1,13 @@
+import { sepoliaTransport } from '@canopypay/sdk';
 import { getDefaultConfig } from 'connectkit';
-import { createConfig, http } from 'wagmi';
+import { createConfig } from 'wagmi';
 import { sepolia } from 'wagmi/chains';
-
-/** Reads go to a public endpoint, so they do not depend on what the wallet is connected to. */
-const RPC_URL = 'https://ethereum-sepolia-rpc.publicnode.com';
 
 export const wagmiConfig = createConfig(
   getDefaultConfig({
     chains: [sepolia],
-    transports: { [sepolia.id]: http(RPC_URL, { retryCount: 6, retryDelay: 1500 }) },
+    // Reads go to public endpoints, so they do not depend on what the wallet is connected to.
+    transports: { [sepolia.id]: sepoliaTransport() },
     // Without a project id only browser wallets connect; WalletConnect stays unavailable.
     walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? '',
     appName: 'Canopy',
