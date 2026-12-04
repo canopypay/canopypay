@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { type FleetMember, readFleet } from '@canopypay/sdk';
+import { agentIdOf, type FleetMember, readFleet, verifyIdentity } from '@canopypay/sdk';
 import { cacheLife } from 'next/cache';
 
 import { type PayAttempt, readPayAttempts } from './activity';
@@ -17,4 +17,16 @@ export async function getPayAttempts(): Promise<PayAttempt[]> {
   'use cache';
   cacheLife('seconds');
   return readPayAttempts();
+}
+
+/** The ERC-8004 agent id of a name, when its link to the registry holds in both directions. */
+export async function getVerifiedAgentId(name: string): Promise<string | null> {
+  'use cache';
+  cacheLife('minutes');
+  const agentId = agentIdOf(name);
+  if (agentId === null) return null;
+
+  const check = await verifyIdentity(client, name, agentId);
+  const isLinked = check.nameClaimsEntry && check.entryClaimsName && check.ownerIsController;
+  return isLinked ? agentId.toString() : null;
 }
