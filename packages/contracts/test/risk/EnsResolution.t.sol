@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {Test} from "forge-std/Test.sol";
+import {SepoliaFork} from "../utils/SepoliaFork.sol";
 import {IUniversalResolver} from "../../src/interfaces/IUniversalResolver.sol";
 
 /// @notice Risk test for issue 6: can a contract on Sepolia resolve an ENS name on chain,
 /// without an offchain lookup, and what does one resolution cost?
-contract EnsResolutionTest is Test {
+contract EnsResolutionTest is SepoliaFork {
     IUniversalResolver private constant UNIVERSAL_RESOLVER =
         IUniversalResolver(0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe);
 
@@ -19,7 +19,7 @@ contract EnsResolutionTest is Test {
     address private constant VITALIK_ADDRESS = 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045;
 
     function setUp() public {
-        vm.createSelectFork("sepolia", 12267112);
+        _forkSepolia();
     }
 
     function test_ResolvesAddressOnChain() public view {

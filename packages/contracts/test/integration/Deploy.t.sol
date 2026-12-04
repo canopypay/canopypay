@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {Test} from "forge-std/Test.sol";
+import {SepoliaFork} from "../utils/SepoliaFork.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {Guard} from "../../src/Guard.sol";
@@ -10,12 +10,11 @@ import {Deploy} from "../../script/Deploy.s.sol";
 import {Dns} from "../../script/lib/Dns.sol";
 
 /// @notice Runs the deployment script on a Sepolia fork and uses the result.
-contract DeployTest is Test {
-    uint256 private constant FORK_BLOCK = 12_267_112;
+contract DeployTest is SepoliaFork {
     string private constant ROOT_LABEL = "canopy-deploy-test";
 
     function test_DeployedFleetCanPay() public {
-        vm.createSelectFork("sepolia", FORK_BLOCK);
+        _forkSepolia();
         (address opsAgent, uint256 deployerKey) = (makeAddr("canopy deploy ops"), 0xCA90B1);
         address supplier = makeAddr("canopy deploy supplier");
 
