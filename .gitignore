@@ -11,3 +11,5 @@ broadcast/
 .env
 .env.*
 !.env.example
+next-env.d.ts
+*.tsbuildinfo
