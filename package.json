@@ -22,6 +22,6 @@
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs,json,md,yaml,yml,css}": "prettier --write",
-    "*.sol": "forge fmt"
+    "*.sol": "forge fmt --root packages/contracts"
   }
 }
