@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Budgets for AI agents, enforced along their ENS names.',
     start_url: '/',
     display: 'standalone',
-    theme_color: '#ffffff',
-    background_color: '#ffffff',
+    theme_color: '#10060b',
+    background_color: '#10060b',
     icons: [
       { src: '/logo-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/logo-512.png', sizes: '512x512', type: 'image/png' },

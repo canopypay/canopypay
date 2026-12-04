@@ -24,9 +24,9 @@ async function MemberRow({ member }: Readonly<{ member: FleetMember }>) {
             </span>
           )}
         </span>
-        <span className="font-mono text-sm text-neutral-500">
+        <span className="font-mono text-sm text-soft">
           {member.address === null ? (
-            <span className="text-red-700">does not resolve, branch cut off</span>
+            <span className="text-rose-300">does not resolve, branch cut off</span>
           ) : (
             <a
               href={`${EXPLORER_URL}/address/${member.address}`}
@@ -39,7 +39,7 @@ async function MemberRow({ member }: Readonly<{ member: FleetMember }>) {
         </span>
       </div>
       <div
-        className="mt-2 h-2 w-full overflow-hidden rounded-full bg-neutral-200"
+        className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line"
         role="progressbar"
         aria-label={label}
         aria-valuemin={0}
@@ -47,11 +47,11 @@ async function MemberRow({ member }: Readonly<{ member: FleetMember }>) {
         aria-valuenow={Number(spent)}
       >
         <div
-          className="h-full rounded-full bg-emerald-700"
+          className="h-full rounded-full bg-accent"
           style={{ width: `${limit === 0n ? 0 : Math.min(100, Number((spent * 100n) / limit))}%` }}
         />
       </div>
-      <p className="mt-1 text-sm text-neutral-600">
+      <p className="mt-1 text-sm text-soft">
         {label}
         {member.parent !== null && `, automatic up to ${formatAmount(autoLimit)}`}
       </p>
@@ -71,7 +71,7 @@ export async function FleetTree() {
   );
 
   return (
-    <ul className="divide-y divide-neutral-200">
+    <ul className="divide-y divide-line">
       {ordered.map((member) => (
         <MemberRow key={member.node} member={member} />
       ))}

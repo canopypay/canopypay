@@ -1,6 +1,22 @@
 @import 'tailwindcss';
 
+/* Same palette and type as the landing page. */
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jost);
+  --font-serif: var(--font-bodoni);
   --font-mono: var(--font-geist-mono);
+  --color-bg: #10060b;
+  --color-ink: #f1ebe4;
+  --color-soft: rgb(241 235 228 / 0.72);
+  --color-line: rgb(241 235 228 / 0.18);
+  --color-accent: #6fb8e6;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
