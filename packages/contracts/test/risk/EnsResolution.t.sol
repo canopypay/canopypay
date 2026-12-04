@@ -19,7 +19,7 @@ contract EnsResolutionTest is Test {
     address private constant VITALIK_ADDRESS = 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045;
 
     function setUp() public {
-        vm.createSelectFork("sepolia");
+        vm.createSelectFork("sepolia", 12267112);
     }
 
     function test_ResolvesAddressOnChain() public view {
