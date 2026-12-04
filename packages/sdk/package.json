@@ -12,7 +12,8 @@
     "test": "node --test 'test/**/*.test.ts'",
     "generate:abi": "node scripts/generate-abi.ts",
     "verify": "node scripts/verify.ts",
-    "proposal": "node scripts/proposal.ts"
+    "proposal": "node scripts/proposal.ts",
+    "launch": "node scripts/launch.ts"
   },
   "dependencies": {
     "viem": "^2.58.8"

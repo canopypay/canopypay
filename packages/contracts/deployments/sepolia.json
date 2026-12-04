@@ -42,5 +42,9 @@
     "poolFee": 3000,
     "weth": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
   },
-  "identityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e"
+  "identityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+  "factory": {
+    "address": "0x1DB666df7068D806742DfE3Da9c249fBE4174c44",
+    "deployBlock": 12269755
+  }
 }

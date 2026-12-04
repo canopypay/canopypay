@@ -1,6 +1,6 @@
 import { type Address, type Hex, type PublicClient } from 'viem';
 
-import { deployment } from './deployment.ts';
+import { type Deployment, deployment } from './deployment.ts';
 import { guardAbi } from './generated/guard-abi.ts';
 import { type Budget, readBudget } from './guard.ts';
 import { dnsDecode, nodeOf, parentName } from './names.ts';
@@ -18,15 +18,18 @@ export interface FleetMember {
 }
 
 /** Every name that has ever been given a budget, found from the Guard's own events. */
-export async function readFleetNames(client: PublicClient): Promise<string[]> {
+export async function readFleetNames(
+  client: PublicClient,
+  target: Deployment = deployment,
+): Promise<string[]> {
   const logs = await client.getContractEvents({
-    address: deployment.guard,
+    address: target.guard,
     abi: guardAbi,
     eventName: 'Allocated',
-    fromBlock: deployment.guardDeployBlock,
+    fromBlock: target.guardDeployBlock,
   });
 
-  const names = new Set([deployment.rootName]);
+  const names = new Set([target.rootName]);
   for (const log of logs) {
     if (log.args.childName !== undefined) names.add(dnsDecode(log.args.childName));
   }
@@ -34,18 +37,21 @@ export async function readFleetNames(client: PublicClient): Promise<string[]> {
 }
 
 /** The whole fleet: root first, then names in the order they were first allocated. */
-export async function readFleet(client: PublicClient): Promise<FleetMember[]> {
-  const names = await readFleetNames(client);
+export async function readFleet(
+  client: PublicClient,
+  target: Deployment = deployment,
+): Promise<FleetMember[]> {
+  const names = await readFleetNames(client, target);
   return Promise.all(
     names.map(async (name) => {
       const [address, budget] = await Promise.all([
         resolveAddress(client, name),
-        readBudget(client, name),
+        readBudget(client, name, target),
       ]);
       return {
         name,
         node: nodeOf(name),
-        parent: name === deployment.rootName ? null : parentName(name),
+        parent: name === target.rootName ? null : parentName(name),
         address,
         budget,
       };
