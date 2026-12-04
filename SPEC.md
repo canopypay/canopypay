@@ -171,7 +171,15 @@ Stretch after step 9 is safe: ENSIP-28 signed consent for agent keys; auto-prune
 
 ## 7. Unknowns to test in the first hours
 
-Judged from documentation only; nothing has been executed.
+Results so far (4 Dec 2026, Foundry fork tests under `packages/contracts/test/risk`):
+
+- Onchain resolution through the Universal Resolver: works, about 116,000 gas per resolution.
+- A plain key can register subnames with per-agent resolvers, an agent can be limited to its `status` text record, and an agent holding the registrar role on its own registry can spawn children: all work.
+- Clearing a parent's address record leaves its children resolving, so the Guard's own ancestor walk is what cuts off the branch. Unregistering the parent name stops the whole branch resolving.
+- The fleet owner must be a plain account or able to receive ERC-1155 tokens, because names are minted to it.
+- Still open: a usable Uniswap pool on Sepolia.
+
+The table below is the plan as written before hacking started.
 
 | Unknown                                                                                                                                                  | Test                                                                                                                        | If it fails                                                                                                                      |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
