@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test 'test/**/*.test.ts'",
     "generate:abi": "node scripts/generate-abi.ts",
-    "verify": "node scripts/verify.ts"
+    "verify": "node scripts/verify.ts",
+    "proposal": "node scripts/proposal.ts"
   },
   "dependencies": {
     "viem": "^2.58.8"

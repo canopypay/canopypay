@@ -12,7 +12,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "verify": "pnpm --filter @canopypay/sdk verify"
+    "verify": "pnpm --filter @canopypay/sdk verify",
+    "proposal": "pnpm --filter @canopypay/sdk proposal"
   },
   "prettier": "@canopypay/config/prettier",
   "devDependencies": {
