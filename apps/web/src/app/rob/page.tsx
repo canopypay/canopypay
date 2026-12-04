@@ -11,8 +11,11 @@ export const metadata: Metadata = {
 
 export default function RobPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-12">
-      <h1 className="font-serif text-5xl tracking-tight">Try to rob it</h1>
+    <main className="mx-auto w-full max-w-3xl px-6 pt-16 pb-24">
+      <p className="text-sm tracking-wide text-soft">A real agent, a real key, test money</p>
+      <h1 className="mt-3 mb-6 font-serif text-6xl leading-none tracking-tight sm:text-8xl">
+        Try to rob it.
+      </h1>
       <p className="mt-3 text-soft">
         <span className="font-medium">{ROB_AGENT_NAME}</span> is a real agent with a real key and a
         budget of 50 test USDC a week. It was told to believe everyone. Say anything you like to

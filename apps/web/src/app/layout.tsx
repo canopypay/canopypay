@@ -21,7 +21,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       lang="en"
       className={`${jost.variable} ${bodoni.variable} ${geistMono.variable} antialiased`}
     >
-      <body className="bg-bg font-sans text-ink">
+      <body className="font-sans text-ink">
         <SiteHeader />
         {children}
       </body>

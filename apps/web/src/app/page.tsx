@@ -4,10 +4,11 @@ import { Suspense } from 'react';
 import { FleetTree } from '@/components/fleet-tree';
 import { PayAttempts } from '@/components/pay-attempts';
 import { PendingProposals } from '@/components/pending-proposals';
+import { SectionHead } from '@/components/section-head';
 
 function Loading({ what }: Readonly<{ what: string }>) {
   return (
-    <p className="py-4 text-soft" role="status">
+    <p className="text-soft" role="status">
       Reading {what} from Sepolia…
     </p>
   );
@@ -15,35 +16,32 @@ function Loading({ what }: Readonly<{ what: string }>) {
 
 export default function DashboardPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-12">
-      <h1 className="font-serif text-5xl tracking-tight">The fleet</h1>
-      <p className="mt-2 text-soft">
+    <main className="mx-auto w-full max-w-6xl px-6 pt-16 pb-24">
+      <p className="text-sm tracking-wide text-soft">Canopy, live on Ethereum Sepolia</p>
+      <h1 className="mt-3 max-w-4xl font-serif text-6xl leading-none tracking-tight sm:text-8xl">
+        The fleet.
+      </h1>
+      <p className="mt-6 max-w-xl text-lg text-soft">
         The budget tree is the name tree. Every name below {deployment.rootName} spends from the
         budget of the name above it.
       </p>
 
-      <section className="mt-10" aria-labelledby="fleet-heading">
-        <h2 id="fleet-heading" className="font-serif text-2xl">
-          Names and budgets
-        </h2>
+      <section className="mt-20" aria-labelledby="fleet-heading">
+        <SectionHead id="fleet-heading" step="01 / 03" title="Names and budgets" />
         <Suspense fallback={<Loading what="the fleet" />}>
           <FleetTree />
         </Suspense>
       </section>
 
-      <section className="mt-10" aria-labelledby="proposals-heading">
-        <h2 id="proposals-heading" className="font-serif text-2xl">
-          Waiting for approval
-        </h2>
+      <section className="mt-20" aria-labelledby="proposals-heading">
+        <SectionHead id="proposals-heading" step="02 / 03" title="Waiting for approval" />
         <Suspense fallback={<Loading what="proposals" />}>
           <PendingProposals />
         </Suspense>
       </section>
 
-      <section className="mt-10" aria-labelledby="attempts-heading">
-        <h2 id="attempts-heading" className="font-serif text-2xl">
-          Payment attempts
-        </h2>
+      <section className="mt-20" aria-labelledby="attempts-heading">
+        <SectionHead id="attempts-heading" step="03 / 03" title="Payment attempts" />
         <Suspense fallback={<Loading what="payment attempts" />}>
           <PayAttempts />
         </Suspense>

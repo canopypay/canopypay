@@ -16,6 +16,16 @@
   color-scheme: dark;
 }
 
+/* The landing's floor glow, kept still behind the page. */
+body {
+  background:
+    radial-gradient(60rem 36rem at 100% -10%, rgb(244 154 193 / 0.16), transparent 70%),
+    radial-gradient(48rem 32rem at -10% 20%, rgb(111 184 230 / 0.12), transparent 70%),
+    var(--color-bg);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
