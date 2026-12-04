@@ -38,7 +38,7 @@ export async function attemptRobbery(message: unknown): Promise<RobResult> {
   }
 
   const privateKey = process.env.ROB_AGENT_PRIVATE_KEY;
-  if (!isHex(privateKey) || !process.env.ANTHROPIC_API_KEY) {
+  if (!isHex(privateKey) || !process.env.NINE_ROUTER_API_KEY || !process.env.NINE_ROUTER_BASE_URL) {
     return { status: 'unavailable', message: 'The agent is not switched on in this deployment.' };
   }
 
