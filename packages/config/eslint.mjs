@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import nextVitals from 'eslint-config-next/core-web-vitals';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import sonarjs from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
@@ -19,6 +20,7 @@ export default tseslint.config(
       '**/cache/**',
       '**/broadcast/**',
       '**/generated/**',
+      '**/next-env.d.ts',
       'docs/**',
       'reports/**',
       'research_notes/**',
@@ -47,6 +49,8 @@ export default tseslint.config(
       'no-console': ['error', { allow: ['warn', 'error', 'info'] }],
       // Abbreviations such as "args" and "env" are the established names in this domain.
       'unicorn/name-replacements': 'off',
+      // JSDoc blocks keep their leading asterisks.
+      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
       // One-line doc comments are the house style for short descriptions.
       'unicorn/single-line-block-comment-style': 'off',
       // `test()` from node:test returns a promise the runner owns.
@@ -56,6 +60,19 @@ export default tseslint.config(
       ],
       // `null` is what viem and JSON return; converting everywhere adds noise.
       'unicorn/no-null': 'off',
+    },
+  },
+  // React, hooks, accessibility and Next.js rules for the apps.
+  ...nextVitals.map((config) => ({ ...config, files: ['apps/**/*.{ts,tsx}'] })),
+  {
+    files: ['apps/**/*.{ts,tsx}'],
+    settings: { next: { rootDir: 'apps/*/' } },
+  },
+  {
+    files: ['**/*.tsx'],
+    rules: {
+      // A component's return type is always JSX; spelling it out adds nothing.
+      '@typescript-eslint/explicit-function-return-type': 'off',
     },
   },
   {
