@@ -11,11 +11,11 @@ const OUTCOME_STYLE = {
 export async function PayAttempts() {
   const attempts = await getPayAttempts();
   if (attempts.length === 0) {
-    return <p className="py-4 text-neutral-600">No payment attempts yet.</p>;
+    return <p className="py-4 text-soft">No payment attempts yet.</p>;
   }
 
   return (
-    <ul className="divide-y divide-neutral-200">
+    <ul className="divide-y divide-line">
       {attempts.map((attempt) => (
         <li key={attempt.hash} className="py-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -31,9 +31,11 @@ export async function PayAttempts() {
               {attempt.isSwap && ', swapped on Uniswap to the token the payee prefers'}
             </span>
           </div>
-          {attempt.reason !== null && <p className="mt-1 text-sm text-red-800">{attempt.reason}</p>}
+          {attempt.reason !== null && (
+            <p className="mt-1 text-sm text-rose-300">{attempt.reason}</p>
+          )}
           <a
-            className="mt-1 inline-block text-sm text-neutral-500 underline"
+            className="mt-1 inline-block text-sm text-soft underline"
             href={`${EXPLORER_URL}/tx/${attempt.hash}`}
             target="_blank"
             rel="noreferrer"
