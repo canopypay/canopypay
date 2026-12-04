@@ -11,8 +11,29 @@ const SECTIONS = [
   { path: '/approvals', label: 'Approvals' },
 ] as const;
 
+export type Section = (typeof SECTIONS)[number]['label'];
+
+/** What needs doing in a section: a count, or `true` for "this is the next step". */
+export type Badges = Partial<Record<Section, number | true>>;
+
+function Badge({ value }: Readonly<{ value: number | true }>) {
+  if (value === true) {
+    return (
+      <span className="size-2.5 rounded-full bg-red-500">
+        <span className="sr-only">Next step</span>
+      </span>
+    );
+  }
+  return (
+    <span className="min-w-5 rounded-full bg-red-500 px-1.5 text-center text-xs leading-5 font-semibold text-white">
+      {value}
+      <span className="sr-only"> waiting</span>
+    </span>
+  );
+}
+
 /** The features of one organisation. A column on wide screens, a scrolling row on narrow ones. */
-export function OrgNav({ guard }: Readonly<{ guard: string }>) {
+export function OrgNav({ guard, badges }: Readonly<{ guard: string; badges: Badges }>) {
   const pathname = usePathname();
   const base = `/g/${guard}`;
 
@@ -21,16 +42,18 @@ export function OrgNav({ guard }: Readonly<{ guard: string }>) {
       {SECTIONS.map(({ path, label }) => {
         const href = `${base}${path}`;
         const isCurrent = pathname === href;
+        const badge = badges[label];
         return (
           <li key={label}>
             <Link
               href={href}
               aria-current={isCurrent ? 'page' : undefined}
-              className={`block rounded-md px-3 py-2 whitespace-nowrap ${
+              className={`flex items-center justify-between gap-3 rounded-md px-3 py-2 whitespace-nowrap ${
                 isCurrent ? 'bg-white/10 font-medium text-accent' : 'text-soft hover:text-ink'
               }`}
             >
               {label}
+              {badge !== undefined && badge !== 0 && <Badge value={badge} />}
             </Link>
           </li>
         );
