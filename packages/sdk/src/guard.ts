@@ -9,7 +9,7 @@ import {
   type WalletClient,
 } from 'viem';
 
-import { deployment } from './deployment.ts';
+import { type Deployment, deployment } from './deployment.ts';
 import { guardAbi } from './generated/guard-abi.ts';
 import { dnsEncode, nodeOf } from './names.ts';
 
@@ -33,10 +33,21 @@ export interface Proposal {
   amount: bigint;
 }
 
-const guard = { address: deployment.guard, abi: guardAbi } as const;
+/** The Guard of one organisation. Callers default to the demo organisation. */
+function guardOf(target: Deployment): { address: Address; abi: typeof guardAbi } {
+  return { address: target.guard, abi: guardAbi } as const;
+}
 
-export async function readBudget(client: PublicClient, name: string): Promise<Budget> {
-  return client.readContract({ ...guard, functionName: 'budgetOf', args: [nodeOf(name)] });
+export async function readBudget(
+  client: PublicClient,
+  name: string,
+  target: Deployment = deployment,
+): Promise<Budget> {
+  return client.readContract({
+    ...guardOf(target),
+    functionName: 'budgetOf',
+    args: [nodeOf(name)],
+  });
 }
 
 /** What is left of a budget in its current period at `now` (seconds). */
@@ -45,8 +56,16 @@ export function remaining(budget: Budget, now: bigint): bigint {
   return budget.limit > budget.spent ? budget.limit - budget.spent : 0n;
 }
 
-export async function readProposal(client: PublicClient, id: bigint): Promise<Proposal | null> {
-  const proposal = await client.readContract({ ...guard, functionName: 'proposalOf', args: [id] });
+export async function readProposal(
+  client: PublicClient,
+  id: bigint,
+  target: Deployment = deployment,
+): Promise<Proposal | null> {
+  const proposal = await client.readContract({
+    ...guardOf(target),
+    functionName: 'proposalOf',
+    args: [id],
+  });
   return proposal.amount === 0n ? null : { id, ...proposal };
 }
 
@@ -54,14 +73,19 @@ export async function readProposal(client: PublicClient, id: bigint): Promise<Pr
 export type SigningWallet = WalletClient<Transport, Chain, Account>;
 
 /** Proposals still waiting for a decision, oldest first, found from the Guard's own events. */
-export async function readPendingProposals(client: PublicClient): Promise<Proposal[]> {
+export async function readPendingProposals(
+  client: PublicClient,
+  target: Deployment = deployment,
+): Promise<Proposal[]> {
   const logs = await client.getContractEvents({
-    ...guard,
+    ...guardOf(target),
     eventName: 'Proposed',
-    fromBlock: deployment.guardDeployBlock,
+    fromBlock: target.guardDeployBlock,
   });
   const proposals = await Promise.all(
-    logs.map(async (log) => (log.args.id === undefined ? null : readProposal(client, log.args.id))),
+    logs.map(async (log) =>
+      log.args.id === undefined ? null : readProposal(client, log.args.id, target),
+    ),
   );
   return proposals.filter((proposal) => proposal !== null);
 }
@@ -75,9 +99,10 @@ export async function decideProposal(
   wallet: SigningWallet,
   id: bigint,
   decision: 'approve' | 'reject',
+  target: Deployment = deployment,
 ): Promise<Hex> {
   const { request } = await client.simulateContract({
-    ...guard,
+    ...guardOf(target),
     account: wallet.account,
     functionName: decision,
     args: [id],
@@ -93,9 +118,10 @@ export async function pay(
   client: PublicClient,
   wallet: SigningWallet,
   args: { agentName: string; payeeName: string; amount: bigint },
+  target: Deployment = deployment,
 ): Promise<Hex> {
   const { request } = await client.simulateContract({
-    ...guard,
+    ...guardOf(target),
     account: wallet.account,
     functionName: 'pay',
     args: [dnsEncode(args.agentName), dnsEncode(args.payeeName), args.amount],
@@ -114,9 +140,10 @@ export async function allocate(
     period: bigint;
     autoLimit: bigint;
   },
+  target: Deployment = deployment,
 ): Promise<Hex> {
   const { request } = await client.simulateContract({
-    ...guard,
+    ...guardOf(target),
     account: wallet.account,
     functionName: 'allocate',
     args: [
@@ -146,9 +173,10 @@ export async function payWithSwap(
   client: PublicClient,
   wallet: SigningWallet,
   args: { agentName: string; payeeName: string; amountIn: bigint; slippageBps: bigint },
+  target: Deployment = deployment,
 ): Promise<{ hash: Hex; tokenOut: Address; minOut: bigint }> {
   const preference = await client.readContract({
-    ...guard,
+    ...guardOf(target),
     functionName: 'payeeTokenOf',
     args: [nodeOf(args.payeeName)],
   });
@@ -158,7 +186,7 @@ export async function payWithSwap(
     functionName: 'quoteExactInputSingle',
     args: [
       {
-        tokenIn: deployment.token,
+        tokenIn: target.token,
         tokenOut: preference.token,
         amountIn: args.amountIn,
         fee: preference.poolFee,
@@ -169,7 +197,7 @@ export async function payWithSwap(
   const minOut = (result[0] * (BPS - args.slippageBps)) / BPS;
 
   const { request } = await client.simulateContract({
-    ...guard,
+    ...guardOf(target),
     account: wallet.account,
     functionName: 'payWithSwap',
     args: [dnsEncode(args.agentName), dnsEncode(args.payeeName), args.amountIn, minOut],

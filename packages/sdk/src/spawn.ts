@@ -8,7 +8,7 @@ import {
   zeroAddress,
 } from 'viem';
 
-import { deployment } from './deployment.ts';
+import { type Deployment, deployment } from './deployment.ts';
 import { guardAbi } from './generated/guard-abi.ts';
 import { allocate, type SigningWallet } from './guard.ts';
 import { dnsEncode, nodeOf } from './names.ts';
@@ -41,6 +41,15 @@ const resolverAbi = parseAbi([
   'function setAddress(bytes name, uint256 coinType, bytes addressBytes)',
 ]);
 
+export interface NameArgs {
+  /** The name the new one goes under; the wallet must be allowed to register in its registry. */
+  parentName: string;
+  /** First label of the new name: `research` gives `research.<parentName>`. */
+  label: string;
+  /** The address the new name resolves to, which becomes its controller. */
+  address: Address;
+}
+
 export interface SpawnArgs {
   /** The spawning agent's own name; the wallet must be the address it resolves to. */
   parentName: string;
@@ -54,11 +63,15 @@ export interface SpawnArgs {
 }
 
 /** The registry that holds the subnames of `name`, found by walking down from the root. */
-export async function findRegistry(client: PublicClient, name: string): Promise<Address> {
-  if (!name.endsWith(deployment.rootName)) throw new Error(`${name} is outside the fleet`);
-  const labels = name.slice(0, -deployment.rootName.length).split('.').filter(Boolean);
+export async function findRegistry(
+  client: PublicClient,
+  name: string,
+  target: Deployment = deployment,
+): Promise<Address> {
+  if (!name.endsWith(target.rootName)) throw new Error(`${name} is outside the fleet`);
+  const labels = name.slice(0, -target.rootName.length).split('.').filter(Boolean);
 
-  let registry = deployment.rootRegistry;
+  let registry = target.rootRegistry;
   for (const label of labels.toReversed()) {
     registry = await client.readContract({
       address: registry,
@@ -72,13 +85,14 @@ export async function findRegistry(client: PublicClient, name: string): Promise<
 }
 
 /**
- * Creates a subname below the caller's own name and gives it a budget carved from the caller's.
- * Four transactions, each confirmed before the next: resolver, address record, name, budget.
+ * Creates `label.parentName` resolving to `address`. Up to three transactions, each confirmed
+ * before the next: resolver, address record, name.
  */
-export async function spawnChild(
+export async function createName(
   client: PublicClient,
   wallet: SigningWallet,
-  args: SpawnArgs,
+  args: NameArgs,
+  target: Deployment = deployment,
 ): Promise<{ name: string; transactions: Hex[] }> {
   const name = `${args.label}.${args.parentName}`;
   const account = wallet.account;
@@ -88,16 +102,7 @@ export async function spawnChild(
     transactions.push(hash);
   };
 
-  // Ask the Guard first, so a budget it would refuse costs no ENS transactions.
-  await client.simulateContract({
-    address: deployment.guard,
-    abi: guardAbi,
-    account,
-    functionName: 'allocate',
-    args: [dnsEncode(args.parentName), dnsEncode(name), args.limit, args.period, args.autoLimit],
-  });
-
-  const registry = await findRegistry(client, args.parentName);
+  const registry = await findRegistry(client, args.parentName, target);
   const salt = hexToBigInt(nodeOf(name));
   const resolver = await client.readContract({
     address: VERIFIABLE_FACTORY,
@@ -129,7 +134,7 @@ export async function spawnChild(
       address: resolver,
       abi: resolverAbi,
       functionName: 'setAddress',
-      args: [dnsEncode(name), COIN_TYPE_ETH, args.childAddress],
+      args: [dnsEncode(name), COIN_TYPE_ETH, args.address],
     }),
   );
 
@@ -150,15 +155,69 @@ export async function spawnChild(
     }),
   );
 
-  await send(
-    await allocate(client, wallet, {
-      parentName: args.parentName,
-      childName: name,
-      limit: args.limit,
-      period: args.period,
-      autoLimit: args.autoLimit,
-    }),
-  );
-
   return { name, transactions };
+}
+
+/**
+ * Creates a subname below the caller's own name and gives it a budget carved from the caller's.
+ * Four transactions: the three of {@link createName}, then the budget.
+ */
+export async function spawnChild(
+  client: PublicClient,
+  wallet: SigningWallet,
+  args: SpawnArgs,
+  target: Deployment = deployment,
+): Promise<{ name: string; transactions: Hex[] }> {
+  const budget = {
+    parentName: args.parentName,
+    childName: `${args.label}.${args.parentName}`,
+    limit: args.limit,
+    period: args.period,
+    autoLimit: args.autoLimit,
+  };
+
+  // Ask the Guard first, so a budget it would refuse costs no ENS transactions.
+  await client.simulateContract({
+    address: target.guard,
+    abi: guardAbi,
+    account: wallet.account,
+    functionName: 'allocate',
+    args: [
+      dnsEncode(budget.parentName),
+      dnsEncode(budget.childName),
+      budget.limit,
+      budget.period,
+      budget.autoLimit,
+    ],
+  });
+
+  const { name, transactions } = await createName(
+    client,
+    wallet,
+    { parentName: args.parentName, label: args.label, address: args.childAddress },
+    target,
+  );
+  const hash = await allocate(client, wallet, budget, target);
+  await client.waitForTransactionReceipt({ hash, confirmations: CONFIRMATIONS });
+  return { name, transactions: [...transactions, hash] };
+}
+
+/**
+ * Lets the Guard pay `name`, pinned to the address it resolves to now. Owner only.
+ * Simulates first, so a refusal throws before any gas is spent; see `refusalFromError`.
+ */
+export async function allowPayee(
+  client: PublicClient,
+  wallet: SigningWallet,
+  name: string,
+  target: Deployment = deployment,
+): Promise<Hex> {
+  const { request } = await client.simulateContract({
+    address: target.guard,
+    abi: guardAbi,
+    account: wallet.account,
+    functionName: 'setPayeeAllowed',
+    args: [dnsEncode(name), true],
+  });
+  return wallet.writeContract(request);
 }
