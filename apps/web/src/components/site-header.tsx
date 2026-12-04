@@ -23,6 +23,16 @@ export function SiteHeader() {
               Try to rob it
             </Link>
           </li>
+          <li className="max-sm:hidden">
+            <a href="https://canopypay.site" className="hover:underline">
+              About
+            </a>
+          </li>
+          <li className="max-sm:hidden">
+            <a href="https://github.com/canopypay/canopypay" className="hover:underline">
+              GitHub
+            </a>
+          </li>
         </ul>
       </nav>
     </header>

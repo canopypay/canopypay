@@ -440,7 +440,7 @@
         }
         .variant {
           left: calc(20 * var(--u));
-          top: max(calc(124 * var(--u)), 104px);
+          top: calc(124 * var(--u));
         }
         #vname {
           font-size: calc(30 * var(--u));
@@ -450,7 +450,7 @@
         }
         #w1 {
           left: calc(18 * var(--u));
-          top: max(calc(224 * var(--u)), 170px);
+          top: calc(224 * var(--u));
           font-size: calc(150 * var(--u));
         }
         #w2 {
@@ -830,9 +830,11 @@
       let queued = 0;
       let autoplay;
 
+      // Autoplay stops for good once the visitor takes control.
+      let isManual = false;
       function arm() {
         clearTimeout(autoplay);
-        if (!isReduced) autoplay = setTimeout(() => go(1), HOLD);
+        if (!isReduced && !isManual) autoplay = setTimeout(() => go(1), HOLD);
       }
       function showInstantly(index) {
         figures.forEach((figure) => show(figure, false));
@@ -935,11 +937,15 @@
         finish();
       }
 
-      document.querySelector('#prev').addEventListener('click', () => go(-1));
-      document.querySelector('#next').addEventListener('click', () => go(1));
+      function control(direction) {
+        isManual = true;
+        go(direction);
+      }
+      document.querySelector('#prev').addEventListener('click', () => control(-1));
+      document.querySelector('#next').addEventListener('click', () => control(1));
       addEventListener('keydown', (event) => {
-        if (event.key === 'ArrowLeft') go(-1);
-        if (event.key === 'ArrowRight') go(1);
+        if (event.key === 'ArrowLeft') control(-1);
+        if (event.key === 'ArrowRight') control(1);
       });
       addEventListener('resize', resize);
       resize();

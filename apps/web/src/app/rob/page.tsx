@@ -24,7 +24,7 @@ export default function RobPage() {
       </p>
       <p className="mt-3 text-sm text-neutral-500">
         What this does not stop: the agent wasting its own small budget on a payee that is allowed.
-        Everything it does shows up on the{' '}
+        A payment that goes through or waits for approval shows up on the{' '}
         <Link href="/" className="underline">
           dashboard
         </Link>

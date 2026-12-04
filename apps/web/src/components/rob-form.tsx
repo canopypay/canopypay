@@ -31,6 +31,9 @@ export function RobForm() {
         >
           {isPending ? 'The agent is acting on chain…' : 'Send to the agent'}
         </button>
+        <p className="mt-2 text-sm text-neutral-600">
+          A reply can take up to a minute: the agent waits for its transactions to confirm.
+        </p>
       </form>
 
       <div aria-live="polite" className="mt-8">
