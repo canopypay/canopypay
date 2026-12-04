@@ -49,8 +49,8 @@ export function OrgNav({ guard, badges }: Readonly<{ guard: string; badges: Badg
             <Link
               href={href}
               aria-current={isCurrent ? 'page' : undefined}
-              className={`flex items-center justify-between gap-3 rounded-md px-3 py-2 whitespace-nowrap ${
-                isCurrent ? 'bg-white/10 font-medium text-accent' : 'text-soft hover:text-ink'
+              className={`flex items-center justify-between gap-3 rounded-sm px-3 py-2 whitespace-nowrap ${
+                isCurrent ? 'bg-white font-medium text-accent' : 'text-soft hover:text-ink'
               }`}
             >
               {label}

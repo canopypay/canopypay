@@ -11,7 +11,7 @@ export function RobForm() {
 
   return (
     <div>
-      <form action={action} className="mt-10 rounded-2xl border border-line bg-white/5 p-6">
+      <form action={action} className="mt-10 rounded-md border border-line bg-white p-6">
         <label htmlFor="message" className="block font-medium">
           Your message to the agent
         </label>
@@ -27,7 +27,7 @@ export function RobForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="mt-3 rounded-md bg-accent px-5 py-2.5 font-medium text-bg disabled:opacity-50"
+          className="mt-3 rounded-sm bg-accent px-5 py-2.5 font-medium text-bg disabled:opacity-50"
         >
           {isPending ? 'The agent is acting on chain…' : 'Send to the agent'}
         </button>

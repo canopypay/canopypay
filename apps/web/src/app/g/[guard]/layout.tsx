@@ -25,7 +25,9 @@ async function Sidebar({ params }: Readonly<OrgProps>) {
   const target = await orgOf(params);
   return (
     <>
-      <p className="px-3 font-mono text-sm break-words">{target.rootName}</p>
+      <p className="mx-3 inline-block rounded-sm bg-accent px-2.5 py-1 font-mono text-sm font-semibold [overflow-wrap:anywhere] text-white">
+        {target.rootName}
+      </p>
       {isAddressEqual(target.guard, deployment.guard) && (
         <p className="mt-1 px-3 text-xs tracking-wider text-soft uppercase">Demo</p>
       )}
