@@ -80,4 +80,6 @@ interface IVerifiableFactory {
     function deployProxy(address implementation, uint256 salt, bytes calldata data)
         external
         returns (address);
+
+    function predictProxyAddress(address deployer, uint256 salt) external view returns (address);
 }

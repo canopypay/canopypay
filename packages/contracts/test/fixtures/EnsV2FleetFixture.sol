@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {Test} from "forge-std/Test.sol";
+import {SepoliaFork} from "../utils/SepoliaFork.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {IEthRegistrar, IPermissionedRegistry} from "../../src/interfaces/ensv2/IEnsV2.sol";
 import {EnsName} from "../../src/libraries/EnsName.sol";
 import {EnsV2Sepolia} from "../../script/lib/EnsV2Sepolia.sol";
 import {FleetBuilder} from "../../script/lib/FleetBuilder.sol";
-import {Dns} from "../utils/Dns.sol";
+import {Dns} from "../../script/lib/Dns.sol";
 
 interface IMintable is IERC20 {
     function mint(address to, uint256 amount) external;
@@ -16,10 +16,9 @@ interface IMintable is IERC20 {
 
 /// @notice Builds a small agent fleet on the live ENSv2 contracts of a Sepolia fork:
 /// a root name, an `ops` agent below it and a `dataco` payee name.
-abstract contract EnsV2FleetFixture is Test, FleetBuilder {
+abstract contract EnsV2FleetFixture is SepoliaFork, FleetBuilder {
     using EnsName for bytes;
 
-    uint256 internal constant FORK_BLOCK = 12_267_112;
     uint64 internal constant YEAR = 365 days;
     string internal constant ROOT_LABEL = "canopy-fixture";
     IMintable internal constant USDC = IMintable(EnsV2Sepolia.MOCK_USDC);
@@ -38,7 +37,7 @@ abstract contract EnsV2FleetFixture is Test, FleetBuilder {
     Name internal ops;
 
     function setUp() public virtual {
-        vm.createSelectFork("sepolia", FORK_BLOCK);
+        _forkSepolia();
 
         vm.startPrank(owner);
         root.registry = _deployRegistry(owner, 1);

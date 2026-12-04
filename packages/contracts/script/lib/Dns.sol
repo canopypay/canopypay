@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @notice DNS-encodes names from their labels, for tests.
+/// @notice DNS-encodes names from their labels, for scripts and tests.
 library Dns {
     function encode(string memory a, string memory b) internal pure returns (bytes memory) {
         return abi.encodePacked(_label(a), _label(b), uint8(0));

@@ -10,7 +10,7 @@ import {IGuard} from "../src/interfaces/IGuard.sol";
 import {EnsName} from "../src/libraries/EnsName.sol";
 import {MockToken} from "./mocks/MockToken.sol";
 import {MockUniversalResolver} from "./mocks/MockUniversalResolver.sol";
-import {Dns} from "./utils/Dns.sol";
+import {Dns} from "../script/lib/Dns.sol";
 
 contract GuardTest is Test {
     using EnsName for bytes;
