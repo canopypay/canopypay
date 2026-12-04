@@ -18,7 +18,7 @@ async function MemberCard({
   const { limit, spent, autoLimit } = member.budget;
   const depth = Math.min(member.name.split('.').length - rootDepth, TONE_BY_DEPTH.length - 1);
   const tone = TONE_BY_DEPTH[depth] ?? 'blue';
-  const { ink, tint } = CARD_TONES[tone];
+  const { ink } = CARD_TONES[tone];
   const percent = limit === 0n ? 0 : Math.min(100, Number((spent * 100n) / limit));
   const label = `${formatAmount(spent)} of ${formatAmount(limit)} USDC spent`;
 
@@ -41,7 +41,7 @@ async function MemberCard({
             </p>
             <span
               className="rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums"
-              style={{ background: tint, color: ink }}
+              style={{ background: 'rgb(255 255 255 / 0.6)', color: ink }}
             >
               {percent}%
             </span>

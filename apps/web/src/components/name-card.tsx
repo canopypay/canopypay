@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 
-/** Near white panels washed with one tint; the ink is dark enough to read on the tint. */
+/** Solid pastel panels; the ink is dark enough to read on the tint and on white. */
 export const CARD_TONES = {
-  blue: { tint: '#cfe3f7', ink: '#0b5c94' },
-  pink: { tint: '#f9d3e3', ink: '#a3245f' },
-  lilac: { tint: '#ddd3f7', ink: '#4f37a8' },
-  green: { tint: '#d0ecd6', ink: '#17703d' },
-  cream: { tint: '#f5e4cc', ink: '#8a4e1e' },
+  blue: { tint: '#cfe0e8', ink: '#0b5c94' },
+  pink: { tint: '#f3d3e0', ink: '#a3245f' },
+  lilac: { tint: '#ddd3f0', ink: '#4f37a8' },
+  green: { tint: '#d3e8d6', ink: '#17703d' },
+  cream: { tint: '#f1e6d6', ink: '#8a4e1e' },
 } as const;
 
 export type CardTone = keyof typeof CARD_TONES;
@@ -47,11 +47,11 @@ interface NameCardProps {
 
 export function NameCard({ tone, kicker, title, bubble, children }: Readonly<NameCardProps>) {
   const { tint, ink } = CARD_TONES[tone];
-  const pill = { background: tint, color: ink };
+  const pill = { background: 'rgb(255 255 255 / 0.6)', color: ink };
   return (
     <article
       className="flex h-full flex-col rounded-3xl p-6 text-[#16202a] shadow-lg"
-      style={{ background: `linear-gradient(140deg, #fff 35%, ${tint})` }}
+      style={{ background: tint }}
     >
       <div className="flex items-start justify-between gap-4">
         <p className="rounded-full px-3 py-1 text-sm font-medium" style={pill}>
