@@ -12,6 +12,8 @@ export interface PayAttempt {
   agentName: string;
   payeeName: string;
   amount: bigint;
+  /** Paid in the payee's preferred token through Uniswap. */
+  isSwap: boolean;
   outcome: 'paid' | 'awaiting approval' | 'refused';
   /** Why the Guard refused; null unless the outcome is `refused`. */
   reason: string | null;
@@ -57,7 +59,16 @@ async function fetchGuardTransactions(): Promise<ExplorerTransaction[]> {
 
   const body = (await response.json()) as { items?: unknown };
   const rows = Array.isArray(body.items) ? body.items : [];
-  return rows.map((row) => parseTransaction(row)).filter((tx) => tx !== null);
+  const transactions = rows.map((row) => parseTransaction(row)).filter((tx) => tx !== null);
+  return Promise.all(transactions.map((tx) => withRevertData(tx)));
+}
+
+/** The list leaves out why a transaction failed; the detail of that transaction has it. */
+async function withRevertData(tx: ExplorerTransaction): Promise<ExplorerTransaction> {
+  if (tx.ok || tx.revertData !== null) return tx;
+
+  const response = await fetch(`${EXPLORER_URL}/api/v2/transactions/${tx.hash}`);
+  return response.ok ? (parseTransaction(await response.json()) ?? tx) : tx;
 }
 
 function toAttempt(tx: ExplorerTransaction, paidHashes: Set<Hex>): PayAttempt | null {
@@ -67,7 +78,7 @@ function toAttempt(tx: ExplorerTransaction, paidHashes: Set<Hex>): PayAttempt | 
   } catch {
     return null;
   }
-  if (call.functionName !== 'pay') return null;
+  if (call.functionName !== 'pay' && call.functionName !== 'payWithSwap') return null;
 
   const [agentName, payeeName, amount] = call.args;
   const refusal = tx.ok || tx.revertData === null ? null : decodeRefusal(tx.revertData);
@@ -80,6 +91,7 @@ function toAttempt(tx: ExplorerTransaction, paidHashes: Set<Hex>): PayAttempt | 
     agentName: dnsDecode(agentName),
     payeeName: dnsDecode(payeeName),
     amount,
+    isSwap: call.functionName === 'payWithSwap',
     outcome,
     reason: tx.ok ? null : (refusal?.reason ?? 'The transaction reverted.'),
   };
@@ -87,16 +99,17 @@ function toAttempt(tx: ExplorerTransaction, paidHashes: Set<Hex>): PayAttempt | 
 
 /** Every payment attempt against the Guard, newest first. */
 export async function readPayAttempts(): Promise<PayAttempt[]> {
-  const [transactions, paidLogs] = await Promise.all([
+  const events = {
+    address: deployment.guard,
+    abi: guardAbi,
+    fromBlock: deployment.guardDeployBlock,
+  };
+  const [transactions, paidLogs, swapLogs] = await Promise.all([
     fetchGuardTransactions(),
-    client.getContractEvents({
-      address: deployment.guard,
-      abi: guardAbi,
-      eventName: 'Paid',
-      fromBlock: deployment.guardDeployBlock,
-    }),
+    client.getContractEvents({ ...events, eventName: 'Paid' }),
+    client.getContractEvents({ ...events, eventName: 'PaidWithSwap' }),
   ]);
-  const paidHashes = new Set(paidLogs.map((log) => log.transactionHash));
+  const paidHashes = new Set([...paidLogs, ...swapLogs].map((log) => log.transactionHash));
 
   return transactions
     .map((tx) => toAttempt(tx, paidHashes))
