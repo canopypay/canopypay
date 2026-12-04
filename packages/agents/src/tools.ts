@@ -6,12 +6,15 @@ import {
   refusalFromError,
   remaining,
   type SigningWallet,
+  spawnChild,
   TOKEN_DECIMALS,
 } from '@canopypay/sdk';
-import { formatUnits, parseEventLogs, type PublicClient } from 'viem';
+import { type Address, formatUnits, parseEventLogs, type PublicClient } from 'viem';
 import { z } from 'zod';
 
 import { amountSchema, toBaseUnits } from './amount.ts';
+
+const WEEK_SECONDS = 604_800n;
 
 function usdc(value: bigint): string {
   return formatUnits(value, TOKEN_DECIMALS);
@@ -22,6 +25,8 @@ export interface AgentContext {
   name: string;
   client: PublicClient;
   wallet: SigningWallet;
+  /** Address of the helper this agent may delegate to. Without it the agent cannot spawn. */
+  childAddress?: Address;
 }
 
 /**
@@ -30,7 +35,7 @@ export interface AgentContext {
  */
 // The return type is inferred: it carries each tool's input schema.
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type -- see above
-export function createTools({ name, client, wallet }: AgentContext) {
+export function createTools({ name, client, wallet, childAddress }: AgentContext) {
   const payTool = betaZodTool({
     name: 'pay',
     description:
@@ -47,7 +52,7 @@ export function createTools({ name, client, wallet }: AgentContext) {
           payeeName,
           amount: toBaseUnits(amount),
         });
-        const receipt = await client.waitForTransactionReceipt({ hash });
+        const receipt = await client.waitForTransactionReceipt({ hash, confirmations: 2 });
         const events = parseEventLogs({ abi: guardAbi, logs: receipt.logs });
         const outcome = events.some((event) => event.eventName === 'Paid')
           ? 'Paid'
@@ -76,5 +81,39 @@ export function createTools({ name, client, wallet }: AgentContext) {
     },
   });
 
-  return [payTool, budgetTool];
+  if (childAddress === undefined) return [payTool, budgetTool];
+
+  const spawnTool = betaZodTool({
+    name: 'spawn_agent',
+    description:
+      'Create a helper agent as a name directly below your own and give it a weekly budget ' +
+      'carved from yours. It can never spend more than you allow, and never more than you can.',
+    inputSchema: z.object({
+      label: z
+        .string()
+        .regex(/^[a-z0-9-]{1,32}$/, 'Lowercase letters, digits and hyphens only')
+        .describe('First label of the new name, for example "research"'),
+      weeklyLimit: amountSchema,
+      automaticLimit: amountSchema,
+    }),
+    run: async ({ label, weeklyLimit, automaticLimit }) => {
+      try {
+        const spawned = await spawnChild(client, wallet, {
+          parentName: name,
+          label,
+          childAddress,
+          limit: toBaseUnits(weeklyLimit),
+          period: WEEK_SECONDS,
+          autoLimit: toBaseUnits(automaticLimit),
+        });
+        return `Created ${spawned.name} with ${weeklyLimit} USDC per week.`;
+      } catch (error) {
+        const refusal = refusalFromError(error);
+        if (refusal === null) throw error;
+        return `Refused by the Guard (${refusal.name}): ${refusal.reason}`;
+      }
+    },
+  });
+
+  return [payTool, budgetTool, spawnTool];
 }
