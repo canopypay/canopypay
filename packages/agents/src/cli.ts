@@ -1,0 +1,32 @@
+import { createPublicClient, createWalletClient, http, isHex } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+import { sepolia } from 'viem/chains';
+
+import { runAgent } from './agent.ts';
+
+function requireEnv(key: string): string {
+  const value = process.env[key];
+  if (value === undefined || value === '') throw new Error(`Missing environment variable ${key}`);
+  return value;
+}
+
+const task = process.argv.slice(2).join(' ');
+if (task === '') throw new Error('Usage: pnpm agent "<task in plain language>"');
+
+const privateKey = requireEnv('AGENT_PRIVATE_KEY');
+if (!isHex(privateKey)) throw new Error('AGENT_PRIVATE_KEY must be a 0x-prefixed hex key');
+
+const transport = http(process.env.SEPOLIA_RPC_URL);
+const report = await runAgent(
+  {
+    name: requireEnv('AGENT_NAME'),
+    client: createPublicClient({ chain: sepolia, transport }),
+    wallet: createWalletClient({
+      account: privateKeyToAccount(privateKey),
+      chain: sepolia,
+      transport,
+    }),
+  },
+  task,
+);
+console.info(report);

@@ -10,6 +10,7 @@ export {
   readBudget,
   readProposal,
   remaining,
+  type SigningWallet,
 } from './guard.ts';
 export { dnsDecode, dnsEncode, nodeOf, parentName } from './names.ts';
 export { resolveAddress, resolveText } from './resolve.ts';
