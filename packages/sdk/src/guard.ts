@@ -53,6 +53,38 @@ export async function readProposal(client: PublicClient, id: bigint): Promise<Pr
 /** A wallet that signs with its own account, such as an agent's key. */
 export type SigningWallet = WalletClient<Transport, Chain, Account>;
 
+/** Proposals still waiting for a decision, oldest first, found from the Guard's own events. */
+export async function readPendingProposals(client: PublicClient): Promise<Proposal[]> {
+  const logs = await client.getContractEvents({
+    ...guard,
+    eventName: 'Proposed',
+    fromBlock: deployment.guardDeployBlock,
+  });
+  const proposals = await Promise.all(
+    logs.map(async (log) => (log.args.id === undefined ? null : readProposal(client, log.args.id))),
+  );
+  return proposals.filter((proposal) => proposal !== null);
+}
+
+/**
+Approves or rejects a proposal. The wallet must control the name above the proposing agent.
+Simulates first, so a refusal throws before any gas is spent; see `refusalFromError`.
+*/
+export async function decideProposal(
+  client: PublicClient,
+  wallet: SigningWallet,
+  id: bigint,
+  decision: 'approve' | 'reject',
+): Promise<Hex> {
+  const { request } = await client.simulateContract({
+    ...guard,
+    account: wallet.account,
+    functionName: decision,
+    args: [id],
+  });
+  return wallet.writeContract(request);
+}
+
 /**
 Asks the Guard to pay `payeeName` from the budget of `agentName`.
 Simulates first, so a refusal throws before any gas is spent; see `refusalFromError`.
