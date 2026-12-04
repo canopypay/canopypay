@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** Solid pastel panels; the ink is dark enough to read on the tint and on white. */
+/** One pastel per kind of name. `tint` reads on the dark panel, `ink` reads on the tint. */
 export const CARD_TONES = {
   blue: { tint: '#cfe0e8', ink: '#0b5c94' },
   pink: { tint: '#f3d3e0', ink: '#a3245f' },
@@ -46,28 +46,17 @@ interface NameCardProps {
 }
 
 export function NameCard({ tone, kicker, title, bubble, children }: Readonly<NameCardProps>) {
-  const { tint, ink } = CARD_TONES[tone];
-  const pill = { background: 'rgb(255 255 255 / 0.6)', color: ink };
+  const { tint } = CARD_TONES[tone];
   return (
-    <article
-      className="flex h-full flex-col rounded-md p-6 text-[#16202a]"
-      style={{ background: tint }}
-    >
+    <article className="flex h-full flex-col rounded-2xl border border-line bg-panel p-6">
       <div className="flex items-start justify-between gap-4">
-        <p className="rounded-full px-3 py-1 text-sm font-medium" style={pill}>
-          {kicker}
-        </p>
-        <div className="rounded-md bg-white/70 p-2.5 shadow-sm">
-          <Identicon seed={bubble} ink={ink} />
-        </div>
+        <p className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-soft">{kicker}</p>
+        <Identicon seed={bubble} ink={tint} />
       </div>
-      {/* The title has the full width, so a long label wraps only when it must. */}
-      <h3 className="mt-2 text-3xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]">
-        {title}
-      </h3>
+      <h3 className="mt-2 text-2xl font-medium tracking-tight [overflow-wrap:anywhere]">{title}</h3>
       <p
-        className="mt-3 max-w-full self-start rounded-sm px-2.5 py-1 font-mono text-sm font-semibold [overflow-wrap:anywhere] text-white"
-        style={{ background: ink }}
+        className="mt-2 max-w-full self-start rounded-lg px-2 py-0.5 font-mono text-sm [overflow-wrap:anywhere]"
+        style={{ background: `${tint}26`, color: tint }}
       >
         {bubble}
       </p>

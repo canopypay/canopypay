@@ -36,7 +36,7 @@ export async function PayAttempts({
             </span>
             <span>
               <span
-                className="rounded-sm px-2.5 py-1 font-mono text-xs font-semibold tracking-wider uppercase"
+                className="rounded-lg px-2.5 py-1 font-mono text-xs font-semibold tracking-wider uppercase"
                 style={{ background: tone.tint, color: tone.ink }}
               >
                 {attempt.outcome === 'awaiting approval' ? 'waiting' : attempt.outcome}
@@ -61,7 +61,7 @@ export async function PayAttempts({
                 Block {attempt.block}
               </a>
             </div>
-            <p className="font-serif text-3xl leading-none tabular-nums max-sm:col-span-2">
+            <p className="text-3xl leading-none tabular-nums max-sm:col-span-2">
               {formatAmount(attempt.amount)}
               <span className="font-sans text-sm text-soft"> USDC</span>
             </p>

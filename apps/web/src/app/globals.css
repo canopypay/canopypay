@@ -1,32 +1,24 @@
 @import 'tailwindcss';
 
-/* Light, flat and square, after the ENS apps: colour comes from solid pastel blocks. */
+/* Near black and flat: one sans, quiet panels, one blue for what can be acted on. */
 @theme inline {
-  --font-sans: var(--font-jost);
-  --font-serif: var(--font-bodoni);
+  --font-sans: var(--font-geist);
   --font-mono: var(--font-geist-mono);
-  --color-bg: #f6f6f6;
-  --color-ink: #1a1f24;
-  --color-soft: rgb(26 31 36 / 0.68);
-  --color-line: rgb(26 31 36 / 0.16);
-  --color-accent: #0074ab;
+  --color-bg: #0a0a0a;
+  --color-panel: #141414;
+  --color-ink: #fafafa;
+  --color-soft: rgb(250 250 250 / 0.62);
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-accent: #5792ff;
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
   background: var(--color-bg);
   min-height: 100vh;
-}
-
-/* Buttons read as labels: mono capitals. Scoped so the wallet dialog keeps its own type. */
-:where(header, main) button {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 :focus-visible {

@@ -13,11 +13,11 @@ async function Payees({ params }: Readonly<OrgProps>) {
   const [payees, owner] = await Promise.all([getPayees(guard), getOwner(guard)]);
 
   return (
-    <div className="grid gap-8">
+    <div className="grid items-start gap-8 xl:grid-cols-[1fr_22rem]">
       {payees.length === 0 ? (
         <p className="text-soft">No payees yet. Agents cannot pay anyone.</p>
       ) : (
-        <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-5 md:grid-cols-2">
           {payees.map((payee) => (
             <li key={payee.name}>
               <NameCard

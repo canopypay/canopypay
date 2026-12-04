@@ -12,7 +12,7 @@ async function Faucet({ params }: Readonly<OrgProps>) {
 
   return (
     <>
-      <p className="mb-6 font-serif text-4xl leading-none tabular-nums">
+      <p className="mb-6 text-4xl leading-none tabular-nums">
         {formatAmount(treasury)}
         <span className="font-sans text-sm text-soft"> USDC in the treasury</span>
       </p>

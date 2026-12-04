@@ -25,7 +25,7 @@ const CONFIRMATIONS = 2;
 const ENDPOINT_LAG_MS = 8000;
 /** A name no Guard allows, offered so a visitor can watch a refusal. */
 const REFUSED_EXAMPLE = 'vitalik.eth';
-const INPUT = 'mt-1 w-full rounded-sm border border-line bg-transparent px-3 py-2';
+const INPUT = 'mt-1 w-full rounded-lg border border-line bg-transparent px-3 py-2';
 
 type Action = 'agent' | 'payee' | 'pay' | 'fund';
 
@@ -262,16 +262,16 @@ export function ActionForm(props: Readonly<ActionFormProps>) {
       // The account is part of the key so that prefilled wallet fields follow the wallet.
       key={account}
       onSubmit={(event) => void onSubmit(event)}
-      className="flex w-full max-w-sm flex-col gap-3 self-start rounded-md border border-line bg-white p-6"
+      className="flex w-full max-w-sm flex-col gap-3 self-start rounded-2xl border border-line bg-panel p-6"
     >
-      <h2 className="font-serif text-2xl">{TITLES[action]}</h2>
+      <h2 className="text-2xl">{TITLES[action]}</h2>
       {blocked ?? (
         <>
           {fields}
           <button
             type="submit"
             disabled={isBusy}
-            className="self-start rounded-sm bg-accent px-4 py-2 text-sm font-medium text-bg disabled:opacity-50"
+            className="self-start rounded-lg bg-accent px-4 py-2 text-sm font-medium text-black disabled:opacity-50"
           >
             {isBusy ? 'Working…' : TITLES[action]}
           </button>

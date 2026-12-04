@@ -21,17 +21,19 @@ async function badgesOf(guard: Address): Promise<Badges> {
   return badges;
 }
 
-async function Sidebar({ params }: Readonly<OrgProps>) {
+async function OrgHead({ params }: Readonly<OrgProps>) {
   const target = await orgOf(params);
   return (
     <>
-      <p className="mx-3 inline-block rounded-sm bg-accent px-2.5 py-1 font-mono text-sm font-semibold [overflow-wrap:anywhere] text-white">
-        {target.rootName}
-      </p>
-      {isAddressEqual(target.guard, deployment.guard) && (
-        <p className="mt-1 px-3 text-xs tracking-wider text-soft uppercase">Demo</p>
-      )}
-      <nav aria-label="Organisation" className="mt-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="text-4xl font-light tracking-tight [overflow-wrap:anywhere]">
+          {target.rootName}
+        </p>
+        {isAddressEqual(target.guard, deployment.guard) && (
+          <p className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-soft">Demo</p>
+        )}
+      </div>
+      <nav aria-label="Organisation" className="mt-6 border-b border-line">
         <OrgNav guard={target.guard} badges={await badgesOf(target.guard)} />
       </nav>
     </>
@@ -43,13 +45,11 @@ export default function OrgLayout({
   params,
 }: Readonly<OrgProps & { children: ReactNode }>) {
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 pt-8 pb-24 lg:grid-cols-[15rem_1fr]">
-      <aside className="lg:sticky lg:top-8 lg:self-start">
-        <Suspense fallback={<p className="px-3 text-soft">…</p>}>
-          <Sidebar params={params} />
-        </Suspense>
-      </aside>
-      <main className="min-w-0">{children}</main>
+    <div className="mx-auto w-full max-w-6xl px-6 pt-10 pb-24">
+      <Suspense fallback={<p className="text-soft">…</p>}>
+        <OrgHead params={params} />
+      </Suspense>
+      <main className="mt-10 min-w-0">{children}</main>
     </div>
   );
 }
