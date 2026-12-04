@@ -6,6 +6,8 @@
 
 Built for ETHGlobal Agentic Markets. Live on Ethereum Sepolia with ENSv2.
 
+**Live demo:** [canopypay.site](https://canopypay.site) (landing), [app.canopypay.site](https://app.canopypay.site) (the fleet, read from the chain) and [app.canopypay.site/rob](https://app.canopypay.site/rob) (talk an agent into overspending and watch the Guard refuse).
+
 ## The invariant
 
 > An agent can never spend more than the name above it allowed, and it can only pay a name.
