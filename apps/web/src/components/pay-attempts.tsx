@@ -28,6 +28,7 @@ export async function PayAttempts() {
               <span className="font-medium">{attempt.agentName}</span> to{' '}
               <span className="font-medium">{attempt.payeeName}</span>,{' '}
               {formatAmount(attempt.amount)} USDC
+              {attempt.isSwap && ', swapped on Uniswap to the token the payee prefers'}
             </span>
           </div>
           {attempt.reason !== null && <p className="mt-1 text-sm text-red-800">{attempt.reason}</p>}
