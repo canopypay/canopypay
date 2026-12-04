@@ -1,29 +1,32 @@
 @import 'tailwindcss';
 
-/* Same palette and type as the landing page. */
+/* Light, flat and square, after the ENS apps: colour comes from solid pastel blocks. */
 @theme inline {
   --font-sans: var(--font-jost);
   --font-serif: var(--font-bodoni);
   --font-mono: var(--font-geist-mono);
-  --color-bg: #10060b;
-  --color-ink: #f1ebe4;
-  --color-soft: rgb(241 235 228 / 0.72);
-  --color-line: rgb(241 235 228 / 0.18);
-  --color-accent: #6fb8e6;
+  --color-bg: #f6f6f6;
+  --color-ink: #1a1f24;
+  --color-soft: rgb(26 31 36 / 0.68);
+  --color-line: rgb(26 31 36 / 0.16);
+  --color-accent: #0074ab;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-/* The landing's floor glow, kept still behind the page. */
 body {
-  background:
-    radial-gradient(60rem 36rem at 100% -10%, rgb(244 154 193 / 0.16), transparent 70%),
-    radial-gradient(48rem 32rem at -10% 20%, rgb(111 184 230 / 0.12), transparent 70%),
-    var(--color-bg);
-  background-attachment: fixed;
+  background: var(--color-bg);
   min-height: 100vh;
+}
+
+/* Buttons read as labels: mono capitals. Scoped so the wallet dialog keeps its own type. */
+:where(header, main) button {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 :focus-visible {

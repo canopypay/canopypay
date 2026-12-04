@@ -15,11 +15,12 @@ export function Web3Provider({ children }: Readonly<{ children: ReactNode }>) {
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
         <ConnectKitProvider
-          theme="midnight"
+          mode="light"
+          theme="minimal"
           customTheme={{
             '--ck-font-family': 'var(--font-jost)',
-            '--ck-accent-color': '#6fb8e6',
-            '--ck-accent-text-color': '#10060b',
+            '--ck-accent-color': '#0074ab',
+            '--ck-accent-text-color': '#ffffff',
           }}
         >
           {children}
