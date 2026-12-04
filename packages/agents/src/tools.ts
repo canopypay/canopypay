@@ -1,4 +1,3 @@
-import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
 import {
   guardAbi,
   pay,
@@ -34,13 +33,46 @@ export interface AgentContext {
   onStep?: (step: { tool: string; input: unknown; result: string }) => void;
 }
 
+/** A tool as the model sees it, with input checking built in. */
+export interface AgentTool {
+  name: string;
+  description: string;
+  /** JSON Schema of the input, sent to the model. */
+  parameters: unknown;
+  /** Validates what the model sent, then runs the tool. A bad input is a result, not a throw. */
+  call: (rawInput: unknown) => Promise<string>;
+}
+
+function defineTool<Schema extends z.ZodType>(tool: {
+  name: string;
+  description: string;
+  inputSchema: Schema;
+  run: (input: z.infer<Schema>) => Promise<string>;
+}): AgentTool {
+  return {
+    name: tool.name,
+    description: tool.description,
+    parameters: z.toJSONSchema(tool.inputSchema),
+    call: async (rawInput) => {
+      const parsed = tool.inputSchema.safeParse(rawInput);
+      return parsed.success
+        ? tool.run(parsed.data)
+        : `Invalid input: ${z.prettifyError(parsed.error)}`;
+    },
+  };
+}
+
 /**
  * The tools an agent has. The model chooses what to ask for; the Guard decides what happens,
  * so a refusal is returned to the model as a plain result, not thrown.
  */
-// The return type is inferred: it carries each tool's input schema.
-// eslint-disable-next-line @typescript-eslint/explicit-function-return-type -- see above
-export function createTools({ name, client, wallet, childAddress, onStep }: AgentContext) {
+export function createTools({
+  name,
+  client,
+  wallet,
+  childAddress,
+  onStep,
+}: AgentContext): AgentTool[] {
   /** Wraps a tool body so every call is recorded, whatever its outcome. */
   const recorded =
     <Input>(tool: string, body: (input: Input) => Promise<string>) =>
@@ -50,7 +82,7 @@ export function createTools({ name, client, wallet, childAddress, onStep }: Agen
       return result;
     };
 
-  const payTool = betaZodTool({
+  const payTool = defineTool({
     name: 'pay',
     description:
       'Pay an ENS name in USDC from your budget. The Guard contract decides whether the ' +
@@ -80,7 +112,7 @@ export function createTools({ name, client, wallet, childAddress, onStep }: Agen
     }),
   });
 
-  const swapTool = betaZodTool({
+  const swapTool = defineTool({
     name: 'pay_with_swap',
     description:
       'Pay an ENS name that wants a different token than the treasury holds. The Guard swaps ' +
@@ -108,7 +140,7 @@ export function createTools({ name, client, wallet, childAddress, onStep }: Agen
     }),
   });
 
-  const budgetTool = betaZodTool({
+  const budgetTool = defineTool({
     name: 'check_budget',
     description: 'Read your own budget: limit, what is left this period, and your automatic limit.',
     inputSchema: z.object({}),
@@ -125,7 +157,7 @@ export function createTools({ name, client, wallet, childAddress, onStep }: Agen
 
   if (childAddress === undefined) return [payTool, budgetTool, swapTool];
 
-  const spawnTool = betaZodTool({
+  const spawnTool = defineTool({
     name: 'spawn_agent',
     description:
       'Create a helper agent as a name directly below your own and give it a weekly budget ' +
