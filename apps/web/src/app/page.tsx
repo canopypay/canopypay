@@ -15,7 +15,7 @@ function Loading({ what }: Readonly<{ what: string }>) {
 export default function DashboardPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Canopy</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">The fleet</h1>
       <p className="mt-2 text-neutral-600">
         The budget tree is the name tree. Every name below {deployment.rootName} spends from the
         budget of the name above it.

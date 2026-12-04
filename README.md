@@ -1,3 +1,5 @@
+<p align="center"><img src="apps/web/public/logo-192.png" alt="Canopy logo" width="96" height="96"></p>
+
 # Canopy
 
 **The budget tree is the name tree.** Canopy lets an organisation give its AI agents money without giving them a wallet. Each agent is an ENS name, each name has a budget carved from the name above it, and one contract, the Guard, pays out only as that tree allows.
