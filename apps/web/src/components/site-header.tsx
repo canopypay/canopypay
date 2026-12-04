@@ -24,6 +24,12 @@ export function SiteHeader() {
           </li>
           <Rule />
           <li>
+            <Link href="/new" className="hover:text-accent">
+              Start yours
+            </Link>
+          </li>
+          <Rule />
+          <li>
             <Link href="/rob" className="hover:text-accent">
               Try to rob it
             </Link>
