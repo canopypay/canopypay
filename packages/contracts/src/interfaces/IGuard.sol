@@ -27,6 +27,28 @@ interface IGuard {
         uint256 amount;
     }
 
+    /// @notice The token a payee wants to receive and the Uniswap pool fee tier to swap through.
+    struct SwapPreference {
+        address token;
+        uint24 poolFee;
+    }
+
+    event PaidWithSwap(
+        bytes32 indexed agentNode,
+        bytes32 indexed payeeNode,
+        address indexed to,
+        uint256 amountIn,
+        address tokenOut,
+        uint256 amountOut,
+        uint256 fee
+    );
+    event PayeeTokenSet(bytes32 indexed payeeNode, address token, uint24 poolFee);
+    event SwapRouterSet(address router);
+
+    error AboveAutoLimit(bytes32 node, uint256 autoLimit);
+    error NoPayeeToken(bytes32 payeeNode);
+    error SwapDisabled();
+
     event Allocated(
         bytes32 indexed parentNode,
         bytes32 indexed childNode,
