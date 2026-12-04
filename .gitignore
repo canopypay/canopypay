@@ -13,3 +13,6 @@ broadcast/
 !.env.example
 next-env.d.ts
 *.tsbuildinfo
+
+# The landing page is built from a licensed template and is deployed by hand.
+apps/web/public/landing.html
