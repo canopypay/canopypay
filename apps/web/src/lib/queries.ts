@@ -4,29 +4,40 @@ import {
   agentIdOf,
   type Deployment,
   type FleetMember,
+  guardAbi,
   loadDeployment,
   type Proposal,
   readFleet,
+  readPayees,
   readPendingProposals,
   verifyIdentity,
 } from '@canopypay/sdk';
 import { cacheLife } from 'next/cache';
-import type { Address } from 'viem';
+import { type Address, erc20Abi } from 'viem';
 
 import { type PayAttempt, readPayAttempts } from './activity';
 import { client } from './chain';
 
-/** Where a Guard lives and what it guards; null when the factory never made it. */
-export async function getTarget(guard: Address): Promise<Deployment | null> {
+/** Throws when the factory never made `guard`, so that a miss is never cached. */
+async function loadTarget(guard: Address): Promise<Deployment> {
   'use cache';
   cacheLife('hours');
-  return loadDeployment(client, guard);
+  const target = await loadDeployment(client, guard);
+  if (target === null) throw new Error(`${guard} is not a Canopy Guard`);
+  return target;
+}
+
+/** Where a Guard lives and what it guards; null when the factory never made it. */
+export async function getTarget(guard: Address): Promise<Deployment | null> {
+  try {
+    return await loadTarget(guard);
+  } catch {
+    return null;
+  }
 }
 
 async function requireTarget(guard: Address): Promise<Deployment> {
-  const target = await getTarget(guard);
-  if (target === null) throw new Error(`${guard} is not a Canopy Guard`);
-  return target;
+  return loadTarget(guard);
 }
 
 /** Chain reads are shared between visitors for a few seconds to stay inside public RPC limits. */
@@ -58,4 +69,29 @@ export async function getVerifiedAgentId(name: string): Promise<string | null> {
   const check = await verifyIdentity(client, name, agentId);
   const isLinked = check.nameClaimsEntry && check.entryClaimsName && check.ownerIsController;
   return isLinked ? agentId.toString() : null;
+}
+
+export async function getPayees(guard: Address): Promise<{ name: string; address: Address }[]> {
+  'use cache';
+  cacheLife('seconds');
+  return readPayees(client, await requireTarget(guard));
+}
+
+export async function getOwner(guard: Address): Promise<Address> {
+  'use cache';
+  cacheLife('minutes');
+  return client.readContract({ address: guard, abi: guardAbi, functionName: 'owner' });
+}
+
+/** Test USDC the Guard holds. */
+export async function getTreasury(guard: Address): Promise<bigint> {
+  'use cache';
+  cacheLife('seconds');
+  const target = await requireTarget(guard);
+  return client.readContract({
+    address: target.token,
+    abi: erc20Abi,
+    functionName: 'balanceOf',
+    args: [guard],
+  });
 }
