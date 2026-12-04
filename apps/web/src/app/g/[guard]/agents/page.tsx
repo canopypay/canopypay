@@ -9,7 +9,7 @@ import { getOwner } from '@/lib/queries';
 async function Agents({ params }: Readonly<OrgProps>) {
   const { guard, rootName } = await orgOf(params);
   return (
-    <div className="grid items-start gap-8 xl:grid-cols-[1fr_22rem]">
+    <div className="grid gap-10">
       <FleetTree guard={guard} />
       <ActionForm
         action="agent"
