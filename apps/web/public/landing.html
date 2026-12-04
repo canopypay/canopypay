@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Canopy · The budget tree is the name tree</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Canopy lets AI agents spend only what the ENS name above them allowed, and only to a name."
+    />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter+Tight:wght@300..600&display=swap"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      :root {
+        --u: 1px;
+        --bg: #cfe0e8;
+        --ink: #0e7fc0;
+        --text: #16202a;
+        --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --fade: 0.9s cubic-bezier(0.25, 0.1, 0.25, 1);
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Inter Tight', system-ui, sans-serif;
+        overflow: hidden;
+        transition: background-color var(--fade);
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--text);
+        outline-offset: 2px;
+      }
+      main {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+      }
+      main::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          120% 90% at 50% 45%,
+          rgba(255, 255, 255, 0.35),
+          transparent 55%,
+          rgba(20, 40, 60, 0.08) 100%
+        );
+      }
+      .frame {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: calc(1440 * var(--u));
+        height: calc(900 * var(--u));
+        transform: translate(-50%, -50%);
+      }
+
+      /* Nav */
+      nav {
+        position: fixed;
+        inset: 0 0 auto;
+        height: calc(96 * var(--u));
+        display: flex;
+        align-items: center;
+        padding: 0 calc(50 * var(--u));
+        z-index: 20;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: calc(10 * var(--u));
+        font-size: max(15px, calc(30 * var(--u)));
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+      .brand img {
+        width: max(20px, calc(34 * var(--u)));
+        height: auto;
+      }
+      .links {
+        display: flex;
+        gap: calc(46 * var(--u));
+        margin-left: calc(48 * var(--u));
+        font-family: var(--mono);
+        font-size: max(12px, calc(15 * var(--u)));
+      }
+      .links a {
+        position: relative;
+        padding: calc(8 * var(--u)) calc(12 * var(--u));
+        opacity: 0.75;
+        transition: opacity 0.25s;
+      }
+      .links a:hover,
+      .links a[aria-current] {
+        opacity: 1;
+      }
+      .links a[aria-current]::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(-6 * var(--u));
+        height: 1.5px;
+        background: currentColor;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        height: max(34px, calc(50 * var(--u)));
+        padding: 0 calc(27 * var(--u));
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.55);
+        font-size: max(12px, calc(17 * var(--u)));
+        white-space: nowrap;
+        transition:
+          transform 0.45s var(--spring),
+          background 0.25s;
+      }
+      .pill:hover {
+        transform: scale(1.05);
+        background: rgba(255, 255, 255, 0.8);
+      }
+      .pill.dark {
+        background: #151515;
+        color: #fff;
+        font-weight: 500;
+      }
+      .pill.dark:hover {
+        background: #000;
+      }
+      nav .pill {
+        margin-left: auto;
+      }
+
+      /* Headline words */
+      .word {
+        position: absolute;
+        font-family: 'Archivo', 'Arial Narrow', sans-serif;
+        font-weight: 900;
+        font-stretch: 62%;
+        line-height: 0.74;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        color: var(--ink);
+        transition: color var(--fade);
+      }
+      #w1 {
+        left: calc(117 * var(--u));
+        top: calc(186 * var(--u));
+        font-size: calc(277 * var(--u));
+        z-index: 1;
+      }
+      #w2 {
+        left: calc(744 * var(--u));
+        top: calc(432 * var(--u));
+        font-size: calc(300 * var(--u));
+        opacity: 0.93;
+        z-index: 6;
+      }
+
+      /* Figures: an ENS style speech bubble on a card, standing on a round base */
+      .shadow {
+        position: absolute;
+        left: calc(547 * var(--u));
+        top: calc(662 * var(--u));
+        width: calc(380 * var(--u));
+        height: calc(40 * var(--u));
+        background: radial-gradient(closest-side, rgba(20, 40, 60, 0.28), transparent);
+        opacity: 0;
+        z-index: 2;
+      }
+      .fig {
+        --f: var(--u);
+        position: absolute;
+        transform-origin: 50% 100%;
+        visibility: hidden;
+        will-change: transform;
+      }
+      .fig.main {
+        left: calc(737 * var(--u) - 200 * var(--f));
+        top: calc(680 * var(--u) - 550 * var(--f));
+        width: calc(400 * var(--f));
+        height: calc(550 * var(--f));
+        z-index: 4;
+        filter: drop-shadow(0 calc(18 * var(--u)) calc(22 * var(--u)) rgba(20, 40, 60, 0.18));
+      }
+      .bubble {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        transform: translateX(-50%);
+        padding: calc(26 * var(--f)) calc(30 * var(--f));
+        border-radius: calc(10 * var(--f));
+        background: var(--c);
+        color: #fff;
+        font-family: var(--mono);
+        font-size: calc(26 * var(--f));
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .bubble::after {
+        content: '';
+        position: absolute;
+        right: calc(40 * var(--f));
+        top: 100%;
+        border: calc(12 * var(--f)) solid transparent;
+        border-top-color: var(--c);
+        border-right-color: var(--c);
+        margin-top: calc(-1 * var(--f));
+      }
+      .card {
+        position: absolute;
+        left: calc(60 * var(--f));
+        top: calc(130 * var(--f));
+        width: calc(280 * var(--f));
+        height: calc(380 * var(--f));
+        padding: calc(26 * var(--f));
+        border-radius: calc(28 * var(--f));
+        background: #f7f7f5;
+      }
+      .pixels {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: calc(8 * var(--f));
+      }
+      .pixels i {
+        aspect-ratio: 1;
+        border-radius: calc(4 * var(--f));
+        background: var(--c);
+      }
+      .card p {
+        margin-top: calc(20 * var(--f));
+        font-family: var(--mono);
+        font-size: calc(17 * var(--f));
+        color: var(--c);
+      }
+      .base {
+        position: absolute;
+        left: calc(20 * var(--f));
+        bottom: 0;
+        width: calc(360 * var(--f));
+        height: calc(64 * var(--f));
+        border-radius: 50%;
+        background: linear-gradient(#ffffff, #e4e4df);
+      }
+      .fig.side {
+        left: calc(478 * var(--u) - 135 * var(--f));
+        top: calc(578 * var(--u) - 104 * var(--f));
+        width: calc(270 * var(--f));
+        height: calc(104 * var(--f));
+        padding: calc(18 * var(--f)) calc(16 * var(--f));
+        border-radius: calc(10 * var(--f));
+        background: #f7f7f5;
+        font-family: var(--mono);
+        z-index: 3;
+      }
+      .fig.side small {
+        display: block;
+        font-size: calc(13 * var(--f));
+        color: var(--c);
+      }
+      .fig.side b {
+        display: block;
+        margin-top: calc(8 * var(--f));
+        font-size: calc(15 * var(--f));
+        white-space: nowrap;
+      }
+
+      /* Variant block, description, arrows */
+      .variant {
+        position: absolute;
+        left: calc(1050 * var(--u));
+        top: calc(122 * var(--u));
+        z-index: 8;
+      }
+      .tag {
+        display: inline-block;
+        padding: calc(7 * var(--u)) calc(18 * var(--u));
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.55);
+        font-family: var(--mono);
+        font-size: max(11px, calc(14 * var(--u)));
+      }
+      #vname {
+        margin-top: calc(8 * var(--u));
+        font-size: calc(38 * var(--u));
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+      #vspec {
+        margin-top: calc(4 * var(--u));
+        font-size: max(11px, calc(19 * var(--u)));
+        font-weight: 300;
+        opacity: 0.86;
+        white-space: nowrap;
+      }
+      .desc {
+        position: absolute;
+        left: calc(53 * var(--u));
+        top: calc(597 * var(--u));
+        width: calc(335 * var(--u));
+        font-size: max(11px, calc(19 * var(--u)));
+        line-height: 1.22;
+        font-weight: 300;
+        z-index: 8;
+      }
+      .arrows {
+        position: absolute;
+        left: calc(690 * var(--u));
+        top: calc(728 * var(--u));
+        display: flex;
+        gap: calc(14 * var(--u));
+        z-index: 8;
+      }
+      .arrows button {
+        display: grid;
+        place-items: center;
+        width: max(32px, calc(40 * var(--u)));
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.55);
+        transition:
+          transform 0.45s var(--spring),
+          background 0.25s;
+      }
+      .arrows button:hover {
+        transform: scale(1.1);
+        background: rgba(255, 255, 255, 0.85);
+      }
+      .arrows button:active {
+        transform: scale(0.94);
+      }
+      .arrows svg {
+        width: 46%;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* Bottom bar */
+      .bar {
+        position: fixed;
+        inset: auto 0 calc(40 * var(--u));
+        height: calc(56 * var(--u));
+        display: flex;
+        align-items: center;
+        gap: calc(18 * var(--u));
+        padding: 0 calc(50 * var(--u));
+        z-index: 20;
+      }
+      .status {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: max(18px, calc(40 * var(--u)));
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+      .bar .dark {
+        margin-left: auto;
+      }
+
+      body.pre .word,
+      body.pre .desc,
+      body.pre .rise {
+        opacity: 0;
+      }
+
+      @media (orientation: portrait) and (max-width: 1100px) {
+        .frame {
+          top: 0;
+          width: calc(390 * var(--u));
+          height: calc(844 * var(--u));
+          transform: translateX(-50%);
+        }
+        nav {
+          left: calc(50% - 195 * var(--u));
+          right: auto;
+          width: calc(390 * var(--u));
+          height: auto;
+          flex-wrap: wrap;
+          padding: calc(22 * var(--u)) calc(20 * var(--u)) 0;
+        }
+        .brand {
+          font-size: max(15px, calc(24 * var(--u)));
+        }
+        .links {
+          order: 3;
+          width: 100%;
+          margin: calc(12 * var(--u)) 0 0 calc(-10 * var(--u));
+          gap: calc(4 * var(--u));
+          font-size: max(11px, calc(13 * var(--u)));
+        }
+        .links a {
+          padding: calc(6 * var(--u)) calc(10 * var(--u));
+        }
+        .links a[aria-current]::after {
+          bottom: calc(-2 * var(--u));
+        }
+        .pill {
+          height: max(30px, calc(44 * var(--u)));
+          padding: 0 calc(20 * var(--u));
+          font-size: max(12px, calc(15 * var(--u)));
+        }
+        .variant {
+          left: calc(20 * var(--u));
+          top: max(calc(112 * var(--u)), 94px);
+        }
+        #vname {
+          font-size: calc(30 * var(--u));
+        }
+        #vspec {
+          font-size: max(11px, calc(14 * var(--u)));
+        }
+        #w1 {
+          left: calc(18 * var(--u));
+          top: max(calc(224 * var(--u)), 170px);
+          font-size: calc(150 * var(--u));
+        }
+        #w2 {
+          left: auto;
+          right: calc(18 * var(--u));
+          top: calc(478 * var(--u));
+          font-size: calc(156 * var(--u));
+        }
+        .fig {
+          --f: calc(var(--u) * 0.55);
+        }
+        .fig.main {
+          left: calc(240 * var(--u) - 200 * var(--f));
+          top: calc(600 * var(--u) - 550 * var(--f));
+        }
+        .fig.side {
+          left: calc(112 * var(--u) - 135 * var(--f));
+          top: calc(550 * var(--u) - 104 * var(--f));
+        }
+        .shadow {
+          left: calc(130 * var(--u));
+          top: calc(590 * var(--u));
+          width: calc(220 * var(--u));
+          height: calc(24 * var(--u));
+        }
+        .arrows {
+          left: calc(198 * var(--u));
+          top: calc(610 * var(--u));
+          gap: calc(12 * var(--u));
+        }
+        .desc {
+          left: calc(20 * var(--u));
+          top: calc(662 * var(--u));
+          width: calc(350 * var(--u));
+          font-size: max(11px, calc(14.5 * var(--u)));
+        }
+        .bar {
+          left: calc(50% - 195 * var(--u));
+          right: auto;
+          bottom: auto;
+          top: calc(744 * var(--u));
+          width: calc(390 * var(--u));
+          height: auto;
+          flex-wrap: wrap;
+          gap: calc(10 * var(--u));
+          padding: 0 calc(20 * var(--u));
+        }
+        .status {
+          position: static;
+          transform: none;
+          width: 100%;
+          font-size: calc(26 * var(--u));
+        }
+      }
+      @media (orientation: landscape) and (max-height: 500px) {
+        nav {
+          height: max(52px, calc(96 * var(--u)));
+        }
+        .variant {
+          left: auto;
+          right: calc(40 * var(--u));
+          top: calc(150 * var(--u));
+        }
+        .desc {
+          top: calc(500 * var(--u));
+          width: calc(380 * var(--u));
+        }
+        .arrows {
+          left: auto;
+          right: calc(40 * var(--u));
+          top: calc(330 * var(--u));
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body,
+        .word,
+        .pill,
+        .arrows button {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="pre">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="vb0" x="-20%" y="-40%" width="140%" height="180%">
+        <feGaussianBlur stdDeviation="0 0" />
+      </filter>
+      <filter id="vb1" x="-20%" y="-40%" width="140%" height="180%">
+        <feGaussianBlur stdDeviation="0 0" />
+      </filter>
+    </svg>
+
+    <nav>
+      <a class="brand" href="/"><img src="/logo-192.png" alt="" />Canopy</a>
+      <div class="links rise">
+        <a href="/" aria-current="page">Home</a>
+        <a href="https://app.canopypay.site">Dashboard</a>
+        <a href="https://app.canopypay.site/rob">Rob an agent</a>
+        <a href="https://github.com/canopypay/canopypay">GitHub</a>
+      </div>
+      <a class="pill dark rise" href="https://app.canopypay.site">Launch app</a>
+    </nav>
+
+    <main>
+      <div class="frame" id="frame">
+        <h1>
+          <span class="word" id="w1">NAME</span>
+          <span class="word" id="w2">TREE</span>
+        </h1>
+        <div class="shadow" id="shadow"></div>
+
+        <div class="variant rise" aria-live="polite">
+          <span class="tag">ENS name</span>
+          <div id="vtext">
+            <p id="vname"></p>
+            <p id="vspec"></p>
+          </div>
+        </div>
+
+        <p class="desc">
+          The budget tree is the name tree. An agent can spend only what the name above it allowed,
+          and can pay only a name. A contract checks both on every payment.
+        </p>
+
+        <div class="arrows rise">
+          <button type="button" id="prev" aria-label="Previous name">
+            <svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6" /></svg>
+          </button>
+          <button type="button" id="next" aria-label="Next name">
+            <svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6" /></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <div class="bar rise">
+      <a class="pill" href="https://app.canopypay.site">See the fleet</a>
+      <a class="pill" href="https://github.com/canopypay/canopypay">Read the code</a>
+      <span class="status">Live on Sepolia</span>
+      <a class="pill dark" href="https://app.canopypay.site/rob">Try to rob it</a>
+    </div>
+
+    <script>
+      const VARIANTS = [
+        {
+          bg: '#cfe0e8',
+          ink: '#0e7fc0',
+          title: 'The root',
+          spec: 'Holds the treasury and sets the first budget',
+          name: 'canopypay.eth',
+          role: 'root',
+          child: 'ops.canopypay.eth',
+          childNote: 'child name',
+          pixels: '0111010001111111000101110',
+        },
+        {
+          bg: '#f3d3e0',
+          ink: '#c23e7c',
+          title: 'An agent',
+          spec: 'Spends only what the name above it allowed',
+          name: 'ops.canopypay.eth',
+          role: 'agent',
+          child: 'research.ops.canopypay.eth',
+          childNote: 'its own helper, one level down',
+          pixels: '1000111011001001101110001',
+        },
+        {
+          bg: '#d3e8d6',
+          ink: '#1f8a4c',
+          title: 'A payee',
+          spec: 'Agents pay names, never raw addresses',
+          name: 'dataco.canopypay.eth',
+          role: 'payee, on the allow list',
+          child: 'vitalik.eth',
+          childNote: 'not on the list: refused',
+          pixels: '0010001110111110111000100',
+        },
+      ];
+      const HOLD = 2300;
+      const SIDE_ROTATION = -12;
+      const MAX_BLUR = 12;
+
+      const frame = document.querySelector('#frame');
+      const shadow = document.querySelector('#shadow');
+      const root = document.documentElement;
+      const isReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const portrait = matchMedia('(orientation: portrait) and (max-width: 1100px)');
+      let unit = 1;
+
+      // Geometry in frame units, matching the CSS.
+      function geometry() {
+        return portrait.matches
+          ? { width: 390, height: 844, mainX: 240, mainY: 600, sideX: 112, sideY: 550 }
+          : { width: 1440, height: 900, mainX: 737, mainY: 680, sideX: 478, sideY: 578 };
+      }
+      function frameTop() {
+        return portrait.matches ? 0 : (innerHeight - 900 * unit) / 2 / unit;
+      }
+      function resize() {
+        const g = geometry();
+        unit = Math.min(innerWidth / g.width, innerHeight / g.height);
+        root.style.setProperty('--u', `${unit}px`);
+        figures.forEach(render);
+      }
+
+      function element(tag, className, html) {
+        const node = document.createElement(tag);
+        node.className = className;
+        node.innerHTML = html;
+        return node;
+      }
+      const figures = [];
+      function addFigure(node, ink) {
+        node.style.setProperty('--c', ink);
+        frame.append(node);
+        const figure = { node, x: 0, y: 0, r: 0, s: 1, blur: 0, filter: '' };
+        figures.push(figure);
+        return figure;
+      }
+      const mains = VARIANTS.map((v) =>
+        addFigure(
+          element(
+            'div',
+            'fig main',
+            `<div class="base"></div><div class="card"><div class="pixels">${[...v.pixels]
+              .map((bit) => `<i style="opacity:${bit === '1' ? 1 : 0.14}"></i>`)
+              .join('')}</div><p>${v.role}</p></div><div class="bubble">${v.name}</div>`,
+          ),
+          v.ink,
+        ),
+      );
+      const sides = VARIANTS.map((v) =>
+        addFigure(
+          element('div', 'fig side', `<small>${v.childNote}</small><b>${v.child}</b>`),
+          v.ink,
+        ),
+      );
+
+      function render(figure) {
+        const { node, x, y, r, s, blur, filter } = figure;
+        node.style.transform = `translate(${x * unit}px, ${y * unit}px) rotate(${r}deg) scale(${s})`;
+        if (filter === '') return;
+        const isBlurred = blur >= 0.4;
+        document
+          .querySelector(`#${filter} feGaussianBlur`)
+          .setAttribute('stdDeviation', `0 ${isBlurred ? blur * unit : 0}`);
+        node.style.filter = isBlurred ? `url(#${filter})` : '';
+      }
+      function show(figure, isVisible) {
+        figure.node.style.visibility = isVisible ? 'visible' : 'hidden';
+      }
+
+      // Tween engine: one promise per tween, all on requestAnimationFrame.
+      const EASE = {
+        out3: (t) => 1 - (1 - t) ** 3,
+        out4: (t) => 1 - (1 - t) ** 4,
+        in2: (t) => t * t,
+        io2: (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2),
+        land: (t) => 0.55 * Math.sin((t * Math.PI) / 2) + 0.45 * (1 - (1 - t) ** 3),
+        in3s: (t) => 1.6 * t ** 3 - 0.6 * t ** 4,
+      };
+      function tween(duration, step, ease) {
+        return new Promise((resolve) => {
+          const start = performance.now();
+          function tick(now) {
+            const raw = Math.min(1, (now - start) / duration);
+            step(ease(raw), raw);
+            if (raw < 1) requestAnimationFrame(tick);
+            else resolve();
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      function moveVertically(figure, from, to, duration, ease, filter, blurUntil) {
+        figure.filter = filter;
+        let previous = from;
+        return tween(
+          duration,
+          (eased, raw) => {
+            figure.y = from + (to - from) * eased;
+            figure.blur =
+              raw < blurUntil ? Math.min(MAX_BLUR, Math.abs(figure.y - previous) * 0.45) : 0;
+            previous = figure.y;
+            render(figure);
+          },
+          ease,
+        );
+      }
+      function dropIn(figure, duration) {
+        const g = geometry();
+        show(figure, true);
+        tween(duration * 0.9, (eased) => setShadow(eased), EASE.out3);
+        return moveVertically(
+          figure,
+          -(g.mainY + frameTop() + 40),
+          0,
+          duration,
+          EASE.land,
+          'vb1',
+          0.6,
+        );
+      }
+      async function fallOut(figure) {
+        const g = geometry();
+        tween(490, (eased) => setShadow(1 - eased), EASE.out3);
+        await moveVertically(
+          figure,
+          0,
+          g.height + frameTop() - g.mainY + 760,
+          700,
+          EASE.in3s,
+          'vb0',
+          1,
+        );
+        show(figure, false);
+        figure.y = 0;
+        figure.blur = 0;
+        render(figure);
+      }
+      function setShadow(opacity) {
+        shadow.style.opacity = opacity;
+        shadow.style.transform = `scaleX(${0.55 + 0.45 * opacity})`;
+      }
+      // progress 0 is hidden behind the main figure, 1 is at rest beside it.
+      function placeSide(figure, progress) {
+        const g = geometry();
+        figure.x = (g.mainX - g.sideX) * (1 - progress);
+        figure.y = (g.mainY - g.sideY) * 0.4 * (1 - progress);
+        figure.r = SIDE_ROTATION * progress;
+        figure.s = 0.86 + 0.14 * progress;
+        render(figure);
+      }
+      function sideOut(figure) {
+        placeSide(figure, 0);
+        show(figure, true);
+        return tween(850, (eased) => placeSide(figure, eased), EASE.out3);
+      }
+      async function sideIn(figure) {
+        await tween(480, (eased) => placeSide(figure, 1 - eased), EASE.io2);
+        show(figure, false);
+      }
+
+      const text = document.querySelector('#vtext');
+      function setText(variant) {
+        document.querySelector('#vname').textContent = variant.title;
+        document.querySelector('#vspec').textContent = variant.spec;
+      }
+      function setColours(variant) {
+        root.style.setProperty('--bg', variant.bg);
+        root.style.setProperty('--ink', variant.ink);
+      }
+      function fadeText(from, to, offset, duration, ease) {
+        return tween(
+          duration,
+          (eased) => {
+            text.style.opacity = from + (to - from) * eased;
+            text.style.transform = `translateY(${offset(eased) * unit}px)`;
+          },
+          ease,
+        );
+      }
+      async function swapText(variant) {
+        await fadeText(1, 0, (eased) => -10 * eased, 320, EASE.in2);
+        setText(variant);
+        await fadeText(0, 1, (eased) => 12 * (1 - eased), 650, EASE.out3);
+      }
+
+      let current = 0;
+      let isBusy = true;
+      let queued = 0;
+      let autoplay;
+
+      function arm() {
+        clearTimeout(autoplay);
+        if (!isReduced) autoplay = setTimeout(() => go(1), HOLD);
+      }
+      function showInstantly(index) {
+        figures.forEach((figure) => show(figure, false));
+        current = index;
+        setColours(VARIANTS[index]);
+        setText(VARIANTS[index]);
+        show(mains[index], true);
+        placeSide(sides[index], 1);
+        show(sides[index], true);
+        setShadow(1);
+      }
+      // A switch is never interrupted: input during one is queued and the latest direction wins.
+      async function go(direction) {
+        if (isBusy) {
+          queued = direction;
+          return;
+        }
+        clearTimeout(autoplay);
+        const next = (current + direction + VARIANTS.length) % VARIANTS.length;
+        if (isReduced) {
+          showInstantly(next);
+          return;
+        }
+        isBusy = true;
+        const previous = current;
+        current = next;
+
+        sideIn(sides[previous]);
+        await wait(260);
+        fallOut(mains[previous]);
+        await wait(360);
+        setColours(VARIANTS[next]);
+        swapText(VARIANTS[next]);
+        await wait(200);
+        await dropIn(mains[next], 950);
+        await wait(350);
+        await sideOut(sides[next]);
+        finish();
+      }
+      function finish() {
+        isBusy = false;
+        if (queued === 0) {
+          arm();
+          return;
+        }
+        const direction = queued;
+        queued = 0;
+        go(direction);
+      }
+
+      function slideWord(word, fromVw, peak) {
+        return tween(
+          950,
+          (eased, raw) => {
+            word.style.transform = `translateX(${fromVw * (1 - eased)}vw)`;
+            word.style.opacity = Math.min(peak, EASE.out3(raw) * (peak + 0.14));
+          },
+          EASE.out4,
+        );
+      }
+      async function intro() {
+        document.body.classList.remove('pre');
+        setText(VARIANTS[0]);
+        if (isReduced) {
+          showInstantly(0);
+          isBusy = false;
+          return;
+        }
+        const rising = [...document.querySelectorAll('.rise')];
+        const [w1, w2] = document.querySelectorAll('.word');
+        const description = document.querySelector('.desc');
+        for (const node of [w1, w2, description]) node.style.opacity = 0;
+
+        tween(
+          800,
+          (eased) => {
+            for (const node of rising) {
+              node.style.opacity = eased;
+              node.style.translate = `0 ${16 * (1 - eased) * unit}px`;
+            }
+          },
+          EASE.out3,
+        );
+        await wait(300);
+        slideWord(w1, -100, 1);
+        await wait(700);
+        slideWord(w2, 100, 0.93);
+        dropIn(mains[0], 1000);
+        await wait(500);
+        tween(
+          900,
+          (eased) => {
+            description.style.opacity = eased;
+            description.style.translate = `0 ${10 * (1 - eased) * unit}px`;
+          },
+          EASE.out3,
+        );
+        await wait(950);
+        await sideOut(sides[0]);
+        finish();
+      }
+
+      document.querySelector('#prev').addEventListener('click', () => go(-1));
+      document.querySelector('#next').addEventListener('click', () => go(1));
+      addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') go(-1);
+        if (event.key === 'ArrowRight') go(1);
+      });
+      addEventListener('resize', resize);
+      resize();
+      // Start once the headline font is ready, or after four seconds whatever happens.
+      Promise.race([document.fonts.ready, wait(4000)]).then(intro);
+    </script>
+  </body>
+</html>
