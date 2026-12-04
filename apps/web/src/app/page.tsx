@@ -24,7 +24,7 @@ export default function DashboardPage() {
 
       <section className="mt-10" aria-labelledby="fleet-heading">
         <h2 id="fleet-heading" className="text-lg font-semibold">
-          Fleet
+          Names and budgets
         </h2>
         <Suspense fallback={<Loading what="the fleet" />}>
           <FleetTree />
