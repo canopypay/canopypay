@@ -131,6 +131,18 @@ export const guardAbi = [
   },
   {
     type: 'function',
+    name: 'payWithSwap',
+    inputs: [
+      { name: 'agentName', type: 'bytes', internalType: 'bytes' },
+      { name: 'payeeName', type: 'bytes', internalType: 'bytes' },
+      { name: 'amountIn', type: 'uint256', internalType: 'uint256' },
+      { name: 'minOut', type: 'uint256', internalType: 'uint256' },
+    ],
+    outputs: [{ name: 'amountOut', type: 'uint256', internalType: 'uint256' }],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
     name: 'payeeOf',
     inputs: [{ name: 'node', type: 'bytes32', internalType: 'bytes32' }],
     outputs: [
@@ -143,6 +155,23 @@ export const guardAbi = [
           { name: 'accepted', type: 'address', internalType: 'address' },
           { name: 'pending', type: 'address', internalType: 'address' },
           { name: 'pendingSince', type: 'uint64', internalType: 'uint64' },
+        ],
+      },
+    ],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
+    name: 'payeeTokenOf',
+    inputs: [{ name: 'node', type: 'bytes32', internalType: 'bytes32' }],
+    outputs: [
+      {
+        name: '',
+        type: 'tuple',
+        internalType: 'struct IGuard.SwapPreference',
+        components: [
+          { name: 'token', type: 'address', internalType: 'address' },
+          { name: 'poolFee', type: 'uint24', internalType: 'uint24' },
         ],
       },
     ],
@@ -223,6 +252,17 @@ export const guardAbi = [
   },
   {
     type: 'function',
+    name: 'setPayeeToken',
+    inputs: [
+      { name: 'payeeName', type: 'bytes', internalType: 'bytes' },
+      { name: 'token', type: 'address', internalType: 'address' },
+      { name: 'poolFee', type: 'uint24', internalType: 'uint24' },
+    ],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
     name: 'setRootBudget',
     inputs: [
       { name: 'limit', type: 'uint128', internalType: 'uint128' },
@@ -230,6 +270,20 @@ export const guardAbi = [
     ],
     outputs: [],
     stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'setSwapRouter',
+    inputs: [{ name: 'router', type: 'address', internalType: 'contract ISwapRouter02' }],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    name: 'swapRouter',
+    inputs: [],
+    outputs: [{ name: '', type: 'address', internalType: 'contract ISwapRouter02' }],
+    stateMutability: 'view',
   },
   {
     type: 'function',
@@ -303,6 +357,20 @@ export const guardAbi = [
   },
   {
     type: 'event',
+    name: 'PaidWithSwap',
+    inputs: [
+      { name: 'agentNode', type: 'bytes32', indexed: true, internalType: 'bytes32' },
+      { name: 'payeeNode', type: 'bytes32', indexed: true, internalType: 'bytes32' },
+      { name: 'to', type: 'address', indexed: true, internalType: 'address' },
+      { name: 'amountIn', type: 'uint256', indexed: false, internalType: 'uint256' },
+      { name: 'tokenOut', type: 'address', indexed: false, internalType: 'address' },
+      { name: 'amountOut', type: 'uint256', indexed: false, internalType: 'uint256' },
+      { name: 'fee', type: 'uint256', indexed: false, internalType: 'uint256' },
+    ],
+    anonymous: false,
+  },
+  {
+    type: 'event',
     name: 'Paused',
     inputs: [{ name: 'account', type: 'address', indexed: false, internalType: 'address' }],
     anonymous: false,
@@ -339,6 +407,16 @@ export const guardAbi = [
   },
   {
     type: 'event',
+    name: 'PayeeTokenSet',
+    inputs: [
+      { name: 'payeeNode', type: 'bytes32', indexed: true, internalType: 'bytes32' },
+      { name: 'token', type: 'address', indexed: false, internalType: 'address' },
+      { name: 'poolFee', type: 'uint24', indexed: false, internalType: 'uint24' },
+    ],
+    anonymous: false,
+  },
+  {
+    type: 'event',
     name: 'Proposed',
     inputs: [
       { name: 'id', type: 'uint256', indexed: true, internalType: 'uint256' },
@@ -368,9 +446,23 @@ export const guardAbi = [
   },
   {
     type: 'event',
+    name: 'SwapRouterSet',
+    inputs: [{ name: 'router', type: 'address', indexed: false, internalType: 'address' }],
+    anonymous: false,
+  },
+  {
+    type: 'event',
     name: 'Unpaused',
     inputs: [{ name: 'account', type: 'address', indexed: false, internalType: 'address' }],
     anonymous: false,
+  },
+  {
+    type: 'error',
+    name: 'AboveAutoLimit',
+    inputs: [
+      { name: 'node', type: 'bytes32', internalType: 'bytes32' },
+      { name: 'autoLimit', type: 'uint256', internalType: 'uint256' },
+    ],
   },
   {
     type: 'error',
@@ -399,6 +491,11 @@ export const guardAbi = [
   },
   { type: 'error', name: 'FeeVaultRequired', inputs: [] },
   { type: 'error', name: 'MalformedName', inputs: [] },
+  {
+    type: 'error',
+    name: 'NoPayeeToken',
+    inputs: [{ name: 'payeeNode', type: 'bytes32', internalType: 'bytes32' }],
+  },
   {
     type: 'error',
     name: 'NotController',
@@ -447,6 +544,7 @@ export const guardAbi = [
     name: 'SafeERC20FailedOperation',
     inputs: [{ name: 'token', type: 'address', internalType: 'address' }],
   },
+  { type: 'error', name: 'SwapDisabled', inputs: [] },
   {
     type: 'error',
     name: 'UnknownName',

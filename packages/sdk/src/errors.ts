@@ -24,6 +24,9 @@ const REASONS: Record<string, string> = {
   UnknownProposal: 'There is no such proposal.',
   ZeroAmount: 'The amount is zero.',
   EnforcedPause: 'The Guard is paused.',
+  AboveAutoLimit: 'A swap payment must be within the automatic limit; larger ones use pay.',
+  NoPayeeToken: 'The payee has no preferred token set.',
+  SwapDisabled: 'Swapping is switched off on this Guard.',
 };
 
 function toRefusal(name: string, args: readonly unknown[] = []): Refusal {
