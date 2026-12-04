@@ -26,12 +26,19 @@ library UniswapSepolia {
     /// @dev sqrt(WETH per USDC in base units) * 2^96 at 3,000 USDC per WETH. USDC is token0.
     uint160 internal constant SQRT_PRICE_X96 = 1_446_501_726_624_926_453_368_063_137_513_205;
 
-    /// @dev Creates the USDC/WETH pool if needed and adds liquidity from the caller, who must
+    /// @dev Creates the USDC/WETH pool of the given fee tier if needed and adds liquidity from the caller, who must
     /// hold `usdcAmount` test USDC and send `wethAmount` of ether's worth through `WETH.deposit`.
-    function seedPool(address provider, uint256 usdcAmount, uint256 wethAmount) internal {
+    function seedPool(
+        address provider,
+        uint256 usdcAmount,
+        uint256 wethAmount,
+        uint24 poolFee,
+        int24 tickLower,
+        int24 tickUpper
+    ) internal {
         address usdc = EnsV2Sepolia.MOCK_USDC;
         POSITION_MANAGER.createAndInitializePoolIfNecessary(
-            usdc, address(WETH), POOL_FEE, SQRT_PRICE_X96
+            usdc, address(WETH), poolFee, SQRT_PRICE_X96
         );
 
         IERC20(usdc).approve(address(POSITION_MANAGER), usdcAmount);
@@ -40,9 +47,9 @@ library UniswapSepolia {
             INonfungiblePositionManager.MintParams({
                 token0: usdc,
                 token1: address(WETH),
-                fee: POOL_FEE,
-                tickLower: TICK_LOWER,
-                tickUpper: TICK_UPPER,
+                fee: poolFee,
+                tickLower: tickLower,
+                tickUpper: tickUpper,
                 amount0Desired: usdcAmount,
                 amount1Desired: wethAmount,
                 amount0Min: 0,

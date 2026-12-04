@@ -19,6 +19,11 @@ contract PayWithSwapTest is EnsV2FleetFixture {
     /// @dev 30 USDC at 3,000 USDC per WETH is 0.01 WETH before the pool fee and price impact.
     uint256 private constant EXPECTED_WETH = 0.01 ether;
 
+    /// @dev The 1% tier, so the test builds its own pool and does not depend on the state of
+    /// the 0.3% pool that is live on Sepolia.
+    uint24 private constant TEST_POOL_FEE = 10_000;
+    int24 private constant TEST_TICK = 887_200;
+
     Guard private guard;
 
     function setUp() public override {
@@ -32,11 +37,11 @@ contract PayWithSwapTest is EnsV2FleetFixture {
         USDC.mint(owner, 3000e6);
         vm.startPrank(owner);
         UniswapSepolia.WETH.deposit{value: 1 ether}();
-        UniswapSepolia.seedPool(owner, 3000e6, 1 ether);
+        UniswapSepolia.seedPool(owner, 3000e6, 1 ether, TEST_POOL_FEE, -TEST_TICK, TEST_TICK);
 
         guard.allocate(rootName, opsName, 500e6, WEEK, 100e6);
         guard.setPayeeAllowed(datacoName, true);
-        guard.setPayeeToken(datacoName, WETH, UniswapSepolia.POOL_FEE);
+        guard.setPayeeToken(datacoName, WETH, TEST_POOL_FEE);
         guard.setSwapRouter(UniswapSepolia.SWAP_ROUTER);
         vm.stopPrank();
     }

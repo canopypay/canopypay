@@ -6,6 +6,7 @@ export {
   allocate,
   type Budget,
   pay,
+  payWithSwap,
   type Proposal,
   readBudget,
   readProposal,
