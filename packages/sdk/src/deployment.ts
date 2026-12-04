@@ -27,3 +27,10 @@ export const deployment: Deployment = {
 
 /** Decimals of the treasury token (test USDC). */
 export const TOKEN_DECIMALS = 6;
+
+/** The ERC-8004 agent id registered for a name, when it has one. */
+export function agentIdOf(name: string): bigint | null {
+  const entry: unknown = (sepolia.names as Record<string, unknown>)[name];
+  if (typeof entry !== 'object' || entry === null || !('agentId' in entry)) return null;
+  return typeof entry.agentId === 'number' ? BigInt(entry.agentId) : null;
+}
