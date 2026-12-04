@@ -9,6 +9,7 @@ const SECTIONS = [
   { path: '/payees', label: 'Payees' },
   { path: '/payments', label: 'Payments' },
   { path: '/approvals', label: 'Approvals' },
+  { path: '/faucet', label: 'Faucet' },
 ] as const;
 
 export type Section = (typeof SECTIONS)[number]['label'];
@@ -19,13 +20,13 @@ export type Badges = Partial<Record<Section, number | true>>;
 function Badge({ value }: Readonly<{ value: number | true }>) {
   if (value === true) {
     return (
-      <span className="size-2.5 rounded-full bg-red-500">
+      <span className="size-1.5 rounded-full bg-red-500">
         <span className="sr-only">Next step</span>
       </span>
     );
   }
   return (
-    <span className="min-w-5 rounded-full bg-red-500 px-1.5 text-center text-xs leading-5 font-semibold text-white">
+    <span className="min-w-4 rounded-full bg-red-500 px-1 text-center text-[10px] leading-4 font-semibold text-white">
       {value}
       <span className="sr-only"> waiting</span>
     </span>

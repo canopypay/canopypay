@@ -1,14 +1,12 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 
-import { ActionForm } from '@/components/action-form';
 import { Loading, PageHead } from '@/components/page-head';
 import { PayAttempts } from '@/components/pay-attempts';
 import { formatAmount } from '@/lib/format';
 import { orgOf, type OrgProps } from '@/lib/org';
 import {
   getFleet,
-  getOwner,
   getPayAttempts,
   getPayees,
   getPendingProposals,
@@ -31,13 +29,12 @@ function Tile({ label, value, unit }: Readonly<{ label: string; value: string; u
 
 async function Overview({ params }: Readonly<OrgProps>) {
   const { guard } = await orgOf(params);
-  const [fleet, payees, attempts, proposals, treasury, owner] = await Promise.all([
+  const [fleet, payees, attempts, proposals, treasury] = await Promise.all([
     getFleet(guard),
     getPayees(guard),
     getPayAttempts(guard),
     getPendingProposals(guard),
     getTreasury(guard),
-    getOwner(guard),
   ]);
   const root = fleet.find((member) => member.parent === null);
   const agents = fleet.filter((member) => member.parent !== null);
@@ -90,10 +87,6 @@ async function Overview({ params }: Readonly<OrgProps>) {
           </ol>
         </section>
       )}
-
-      <div className="mt-10">
-        <ActionForm action="fund" guard={guard} owner={owner} agents={[]} payees={[]} />
-      </div>
 
       <section aria-labelledby="recent-heading" className="mt-10">
         <div className="flex items-baseline justify-between">
