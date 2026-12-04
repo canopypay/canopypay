@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 
 /** One pastel per kind of name. `tint` reads on the dark panel, `ink` reads on the tint. */
 export const CARD_TONES = {
-  blue: { tint: '#cfe0e8', ink: '#0b5c94' },
-  pink: { tint: '#f3d3e0', ink: '#a3245f' },
-  lilac: { tint: '#ddd3f0', ink: '#4f37a8' },
-  green: { tint: '#d3e8d6', ink: '#17703d' },
-  cream: { tint: '#f1e6d6', ink: '#8a4e1e' },
+  blue: { tint: '#7cc4f5', ink: '#0b5c94' },
+  pink: { tint: '#f58fbd', ink: '#a3245f' },
+  lilac: { tint: '#b49cff', ink: '#4f37a8' },
+  green: { tint: '#7fdc9c', ink: '#17703d' },
+  cream: { tint: '#f0c088', ink: '#8a4e1e' },
 } as const;
 
 export type CardTone = keyof typeof CARD_TONES;
