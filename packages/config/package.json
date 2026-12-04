@@ -5,6 +5,17 @@
   "description": "Shared TypeScript, Prettier and ESLint configuration",
   "exports": {
     "./prettier": "./prettier.json",
-    "./tsconfig.base.json": "./tsconfig.base.json"
-  }
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./eslint": "./eslint.mjs"
+  },
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "eslint-plugin-unicorn": "^80.0.0",
+    "globals": "^17.15.0",
+    "typescript-eslint": "^8.74.0"
+  },
+  "type": "module"
 }

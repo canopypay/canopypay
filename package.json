@@ -3,12 +3,15 @@
   "private": true,
   "packageManager": "pnpm@10.20.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
   },
   "prettier": "@canopypay/config/prettier",
   "devDependencies": {
@@ -18,10 +21,15 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
     "prettier": "^3.6.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "eslint": "^10.16.0"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,mjs,json,md,yaml,yml,css}": "prettier --write",
+    "*.{ts,tsx,js,mjs}": [
+      "eslint --max-warnings 0 --no-warn-ignored --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yaml,yml,css}": "prettier --write",
     "*.sol": "forge fmt --root packages/contracts"
   }
 }

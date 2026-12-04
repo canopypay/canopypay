@@ -1,0 +1,23 @@
+{
+  "name": "@canopypay/sdk",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Read and write the Canopy Guard and its ENS fleet",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'test/**/*.test.ts'",
+    "generate:abi": "node scripts/generate-abi.ts"
+  },
+  "dependencies": {
+    "viem": "^2.58.8"
+  },
+  "devDependencies": {
+    "@canopypay/config": "workspace:*",
+    "@canopypay/contracts": "workspace:*",
+    "@types/node": "^26.6.11"
+  }
+}
