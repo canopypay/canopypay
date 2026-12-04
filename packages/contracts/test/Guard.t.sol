@@ -10,6 +10,7 @@ import {IGuard} from "../src/interfaces/IGuard.sol";
 import {EnsName} from "../src/libraries/EnsName.sol";
 import {MockToken} from "./mocks/MockToken.sol";
 import {MockUniversalResolver} from "./mocks/MockUniversalResolver.sol";
+import {Dns} from "./utils/Dns.sol";
 
 contract GuardTest is Test {
     using EnsName for bytes;
@@ -28,11 +29,11 @@ contract GuardTest is Test {
     address private attacker = makeAddr("attacker");
     address private feeVault = makeAddr("feeVault");
 
-    bytes private rootName = _dns("acme", "eth");
-    bytes private opsName = _dns("ops", "acme", "eth");
-    bytes private researchName = _dns("research", "ops", "acme", "eth");
-    bytes private datacoName = _dns("dataco", "eth");
-    bytes private attackerName = _dns("evil", "eth");
+    bytes private rootName = Dns.encode("acme", "eth");
+    bytes private opsName = Dns.encode("ops", "acme", "eth");
+    bytes private researchName = Dns.encode("research", "ops", "acme", "eth");
+    bytes private datacoName = Dns.encode("dataco", "eth");
+    bytes private attackerName = Dns.encode("evil", "eth");
 
     MockUniversalResolver private resolver;
     MockToken private token;
@@ -89,12 +90,12 @@ contract GuardTest is Test {
     }
 
     function test_Allocate_RevertWhen_ParentHasNoBudget() public {
-        bytes memory strangerName = _dns("other", "eth");
+        bytes memory strangerName = Dns.encode("other", "eth");
         vm.prank(owner);
         vm.expectRevert(
             abi.encodeWithSelector(IGuard.UnknownName.selector, strangerName.namehash())
         );
-        guard.allocate(strangerName, _dns("x", "other", "eth"), 1, WEEK, 1);
+        guard.allocate(strangerName, Dns.encode("x", "other", "eth"), 1, WEEK, 1);
     }
 
     // --- pay --------------------------------------------------------------
@@ -345,29 +346,5 @@ contract GuardTest is Test {
 
     function _setAddress(bytes memory name, address account) private {
         resolver.setAddress(name.namehash(), account);
-    }
-
-    function _dns(string memory a, string memory b) private pure returns (bytes memory) {
-        return abi.encodePacked(_label(a), _label(b), uint8(0));
-    }
-
-    function _dns(string memory a, string memory b, string memory c)
-        private
-        pure
-        returns (bytes memory)
-    {
-        return abi.encodePacked(_label(a), _label(b), _label(c), uint8(0));
-    }
-
-    function _dns(string memory a, string memory b, string memory c, string memory d)
-        private
-        pure
-        returns (bytes memory)
-    {
-        return abi.encodePacked(_label(a), _label(b), _label(c), _label(d), uint8(0));
-    }
-
-    function _label(string memory label) private pure returns (bytes memory) {
-        return abi.encodePacked(uint8(bytes(label).length), label);
     }
 }
