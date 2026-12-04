@@ -21,6 +21,7 @@
     "typescript": "^5.9.3"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,mjs,json,md,yaml,yml,css}": "prettier --write"
+    "*.{ts,tsx,js,mjs,json,md,yaml,yml,css}": "prettier --write",
+    "*.sol": "forge fmt"
   }
 }
