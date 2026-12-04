@@ -12,7 +12,7 @@ export function SectionHead({ id, step, title }: Readonly<SectionHeadProps>) {
         <span className="h-px w-12 bg-accent" />
         {step}
       </p>
-      <h2 id={id} className="mt-2 font-serif text-4xl tracking-tight">
+      <h2 id={id} className="mt-2 text-4xl tracking-tight">
         {title}
       </h2>
     </div>

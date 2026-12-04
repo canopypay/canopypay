@@ -10,7 +10,7 @@ export function SiteHeader() {
         aria-label="Main"
         className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4"
       >
-        <Link href="/" className="flex items-center gap-2 font-serif text-2xl">
+        <Link href="/" className="flex items-center gap-2 text-2xl">
           <Image src="/logo-192.png" alt="" width={28} height={28} />
           Canopy
         </Link>

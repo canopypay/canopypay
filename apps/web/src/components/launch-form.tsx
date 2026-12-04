@@ -23,7 +23,7 @@ const PAYEE_COOLDOWN = 2n * 86_400n;
 /** Extra seconds after the commitment age, so the block that includes the launch is late enough. */
 const WAIT_MARGIN_SECONDS = 15;
 const STEPS = ['Reserve the name', 'Wait a minute', 'Launch the Guard'] as const;
-const INPUT = 'mt-2 w-full rounded-sm border border-line bg-transparent p-3';
+const INPUT = 'mt-2 w-full rounded-lg border border-line bg-transparent p-3';
 
 function wait(seconds: number): Promise<void> {
   return new Promise((resolve) => {
@@ -90,7 +90,7 @@ export function LaunchForm() {
     <div>
       <form
         onSubmit={(event) => void onSubmit(event)}
-        className="mt-10 rounded-md border border-line bg-white p-6"
+        className="mt-10 rounded-2xl border border-line bg-panel p-6"
       >
         <label htmlFor="label" className="block font-medium">
           Name
@@ -126,7 +126,7 @@ export function LaunchForm() {
         <button
           type="submit"
           disabled={isBusy}
-          className="mt-5 rounded-sm bg-accent px-5 py-2.5 font-medium text-bg disabled:opacity-50"
+          className="mt-5 rounded-lg bg-accent px-5 py-2.5 font-medium text-black disabled:opacity-50"
         >
           {isBusy ? 'Launching…' : 'Launch'}
         </button>
@@ -135,7 +135,7 @@ export function LaunchForm() {
             <li
               key={label}
               aria-current={index === step ? 'step' : undefined}
-              className={`rounded-sm border px-3 py-2 text-sm ${
+              className={`rounded-lg border px-3 py-2 text-sm ${
                 index === step ? 'border-accent text-ink' : 'border-line text-soft'
               } ${index < step ? 'line-through' : ''}`}
             >

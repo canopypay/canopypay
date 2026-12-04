@@ -18,7 +18,7 @@ async function MemberCard({
   const { limit, spent, autoLimit } = member.budget;
   const depth = Math.min(member.name.split('.').length - rootDepth, TONE_BY_DEPTH.length - 1);
   const tone = TONE_BY_DEPTH[depth] ?? 'blue';
-  const { ink } = CARD_TONES[tone];
+  const { tint } = CARD_TONES[tone];
   const percent = limit === 0n ? 0 : Math.min(100, Number((spent * 100n) / limit));
   const label = `${formatAmount(spent)} of ${formatAmount(limit)} USDC spent`;
 
@@ -34,20 +34,14 @@ async function MemberCard({
           <div className="flex items-end justify-between gap-3">
             <p className="text-3xl leading-none font-semibold tabular-nums">
               {formatAmount(spent)}
-              <span className="text-base font-normal text-black/60">
-                {' '}
-                / {formatAmount(limit)} USDC
-              </span>
+              <span className="text-base font-normal text-soft"> / {formatAmount(limit)} USDC</span>
             </p>
-            <span
-              className="rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums"
-              style={{ background: 'rgb(255 255 255 / 0.6)', color: ink }}
-            >
+            <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-soft tabular-nums">
               {percent}%
             </span>
           </div>
           <div
-            className="mt-3 h-2 w-full overflow-hidden rounded-full bg-black/10"
+            className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/10"
             role="progressbar"
             aria-label={label}
             aria-valuemin={0}
@@ -57,12 +51,12 @@ async function MemberCard({
             <div
               className="h-full rounded-full"
               style={{
-                background: ink,
+                background: tint,
                 width: `${percent}%`,
               }}
             />
           </div>
-          <dl className="mt-5 space-y-1.5 border-t border-black/10 pt-4 text-sm [&_dt]:text-black/60">
+          <dl className="mt-5 space-y-1.5 border-t border-line pt-4 text-sm [&_dt]:text-soft">
             {member.parent !== null && (
               <div className="flex justify-between gap-3">
                 <dt>Automatic</dt>
@@ -73,7 +67,7 @@ async function MemberCard({
               <dt>Address</dt>
               <dd className="font-mono">
                 {member.address === null ? (
-                  <span className="font-sans font-medium text-red-800">cut off</span>
+                  <span className="font-sans font-medium text-red-400">cut off</span>
                 ) : (
                   <a
                     href={`${EXPLORER_URL}/address/${member.address}`}
@@ -115,7 +109,7 @@ export async function FleetTree({ guard }: Readonly<{ guard: Address }>) {
   );
 
   return (
-    <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid gap-5 md:grid-cols-2">
       {ordered.map((member) => (
         <MemberCard key={member.node} member={member} rootDepth={rootDepth} />
       ))}

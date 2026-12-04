@@ -17,9 +17,9 @@ const RECENT = 5;
 
 function Tile({ label, value, unit }: Readonly<{ label: string; value: string; unit?: string }>) {
   return (
-    <div className="rounded-md border border-line bg-white p-5">
+    <div className="rounded-2xl border border-line bg-panel p-5">
       <p className="text-sm text-soft">{label}</p>
-      <p className="mt-2 font-serif text-4xl leading-none tabular-nums">
+      <p className="mt-2 text-4xl leading-none tabular-nums">
         {value}
         {unit !== undefined && <span className="font-sans text-sm text-soft"> {unit}</span>}
       </p>
@@ -61,7 +61,7 @@ async function Overview({ params }: Readonly<OrgProps>) {
 
       {next !== undefined && (
         <section aria-labelledby="start-heading" className="mt-10">
-          <h2 id="start-heading" className="font-serif text-3xl">
+          <h2 id="start-heading" className="text-3xl">
             Get started
           </h2>
           <ol className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -69,15 +69,15 @@ async function Overview({ params }: Readonly<OrgProps>) {
               <li key={step.label}>
                 <Link
                   href={step.href}
-                  className={`block rounded-md border p-5 ${
-                    step === next ? 'border-accent bg-white' : 'border-line bg-white'
+                  className={`block rounded-2xl border p-5 ${
+                    step === next ? 'border-accent bg-panel' : 'border-line bg-panel'
                   }`}
                 >
                   <span className="text-sm text-soft">
                     {step.isDone ? 'Done' : `Step ${index + 1}`}
                   </span>
                   <span
-                    className={`mt-1 block font-serif text-2xl ${step.isDone ? 'text-soft line-through' : ''}`}
+                    className={`mt-1 block text-2xl ${step.isDone ? 'text-soft line-through' : ''}`}
                   >
                     {step.label}
                   </span>
@@ -90,7 +90,7 @@ async function Overview({ params }: Readonly<OrgProps>) {
 
       <section aria-labelledby="recent-heading" className="mt-10">
         <div className="flex items-baseline justify-between">
-          <h2 id="recent-heading" className="font-serif text-3xl">
+          <h2 id="recent-heading" className="text-3xl">
             Recent payments
           </h2>
           <Link href={`${base}/payments`} className="text-sm text-soft underline">

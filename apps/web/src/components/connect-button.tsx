@@ -14,8 +14,8 @@ export function ConnectButton() {
           onClick={show}
           className={
             isConnected
-              ? 'rounded-sm border border-line px-3 py-1.5 font-mono text-sm'
-              : 'rounded-sm bg-accent px-3 py-1.5 text-sm font-medium text-bg'
+              ? 'rounded-lg border border-line px-3 py-1.5 font-mono text-sm'
+              : 'rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-black'
           }
         >
           {isConnected && address !== undefined
