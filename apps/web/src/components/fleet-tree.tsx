@@ -1,4 +1,5 @@
-import { deployment, type FleetMember } from '@canopypay/sdk';
+import type { FleetMember } from '@canopypay/sdk';
+import type { Address } from 'viem';
 
 import { EXPLORER_URL } from '@/lib/chain';
 import { formatAmount, shortAddress } from '@/lib/format';
@@ -9,14 +10,13 @@ import { CARD_TONES, type CardTone, NameCard } from './name-card';
 const TONE_BY_DEPTH: readonly CardTone[] = ['blue', 'pink', 'lilac'];
 const ROLE_BY_DEPTH = ['Root', 'Agent', 'Agent of an agent'] as const;
 
-function depthOf(name: string): number {
-  return name.split('.').length - deployment.rootName.split('.').length;
-}
-
-async function MemberCard({ member }: Readonly<{ member: FleetMember }>) {
+async function MemberCard({
+  member,
+  rootDepth,
+}: Readonly<{ member: FleetMember; rootDepth: number }>) {
   const agentId = await getVerifiedAgentId(member.name);
   const { limit, spent, autoLimit } = member.budget;
-  const depth = Math.min(depthOf(member.name), TONE_BY_DEPTH.length - 1);
+  const depth = Math.min(member.name.split('.').length - rootDepth, TONE_BY_DEPTH.length - 1);
   const tone = TONE_BY_DEPTH[depth] ?? 'blue';
   const { ink } = CARD_TONES[tone];
   const label = `${formatAmount(spent)} of ${formatAmount(limit)} USDC spent`;
@@ -86,8 +86,10 @@ async function MemberCard({ member }: Readonly<{ member: FleetMember }>) {
   );
 }
 
-export async function FleetTree() {
-  const fleet = await getFleet();
+export async function FleetTree({ guard }: Readonly<{ guard: Address }>) {
+  const fleet = await getFleet(guard);
+  const root = fleet.find((member) => member.parent === null);
+  const rootDepth = root?.name.split('.').length ?? 2;
   // Sorting by reversed labels puts every name directly after its parent.
   const ordered = fleet.toSorted((a, b) =>
     a.name
@@ -100,7 +102,7 @@ export async function FleetTree() {
   return (
     <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
       {ordered.map((member) => (
-        <MemberCard key={member.node} member={member} />
+        <MemberCard key={member.node} member={member} rootDepth={rootDepth} />
       ))}
     </ul>
   );

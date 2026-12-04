@@ -1,3 +1,5 @@
+import type { Address } from 'viem';
+
 import { EXPLORER_URL } from '@/lib/chain';
 import { formatAmount } from '@/lib/format';
 import { getPayAttempts } from '@/lib/queries';
@@ -10,8 +12,8 @@ const OUTCOME_TONE = {
   refused: CARD_TONES.pink,
 } as const;
 
-export async function PayAttempts() {
-  const attempts = await getPayAttempts();
+export async function PayAttempts({ guard }: Readonly<{ guard: Address }>) {
+  const attempts = await getPayAttempts(guard);
   if (attempts.length === 0) {
     return <p className="text-soft">No payment attempts yet.</p>;
   }
