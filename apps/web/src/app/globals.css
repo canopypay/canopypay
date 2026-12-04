@@ -9,6 +9,7 @@
   --color-ink: #fafafa;
   --color-soft: rgb(250 250 250 / 0.62);
   --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.28);
   --color-accent: #5792ff;
 }
 
@@ -17,11 +18,118 @@
 }
 
 body {
-  background: var(--color-bg);
+  background:
+    radial-gradient(70rem 30rem at 50% -12rem, rgb(87 146 255 / 0.16), transparent 70%),
+    var(--color-bg);
+  background-repeat: no-repeat;
   min-height: 100vh;
+}
+
+/* Panels are glass: a faint top light over the page instead of a flat fill. */
+.bg-panel {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.015));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 12px 32px -18px rgb(0 0 0 / 0.8);
+}
+
+button.bg-accent {
+  background-image: linear-gradient(180deg, #7fb0ff, #4a86ff);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 8px 24px -10px rgb(87 146 255 / 0.9);
+  transition: filter 0.15s;
+}
+
+button.bg-accent:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+/* Where the name tree is drawn: a dotted canvas, as in a node editor. */
+.tree-canvas {
+  background-color: rgb(255 255 255 / 0.015);
+  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
+}
+
+/* A top down tree: each list is a row of siblings, joined to their parent by lines. */
+.org-tree,
+.org-tree ul {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+}
+
+.org-tree ul {
+  padding-top: 1.5rem;
+}
+
+.org-tree li {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 0.75rem 0;
+  position: relative;
+}
+
+.org-tree > li {
+  padding-top: 0;
+}
+
+/* The stem down from a parent. */
+.org-tree ul::before {
+  border-left: 1px solid var(--color-line-strong);
+  content: '';
+  height: 1.5rem;
+  left: 50%;
+  position: absolute;
+  top: 0;
+}
+
+/* The bar across siblings, drawn as two halves above each child. */
+.org-tree ul > li::before,
+.org-tree ul > li::after {
+  border-top: 1px solid var(--color-line-strong);
+  content: '';
+  height: 1.5rem;
+  position: absolute;
+  top: 0;
+  width: 50%;
+}
+
+.org-tree ul > li::before {
+  right: 50%;
+}
+
+.org-tree ul > li::after {
+  border-left: 1px solid var(--color-line-strong);
+  left: 50%;
+}
+
+.org-tree ul > li:first-child::before,
+.org-tree ul > li:last-child::after {
+  border-top: 0;
+}
+
+.org-tree ul > li:last-child::before {
+  border-right: 1px solid var(--color-line-strong);
+}
+
+.org-tree ul > li:last-child::after {
+  border-left: 0;
+}
+
+.org-tree ul > li:only-child::before {
+  border-right: 0;
+}
+
+.org-tree ul > li:only-child::after {
+  border-left: 1px solid var(--color-line-strong);
 }

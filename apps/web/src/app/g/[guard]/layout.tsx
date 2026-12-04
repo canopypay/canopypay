@@ -33,7 +33,7 @@ async function OrgHead({ params }: Readonly<OrgProps>) {
           <p className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-soft">Demo</p>
         )}
       </div>
-      <nav aria-label="Organisation" className="mt-6 border-b border-line">
+      <nav aria-label="Organisation" className="mt-6">
         <OrgNav guard={target.guard} badges={await badgesOf(target.guard)} />
       </nav>
     </>
