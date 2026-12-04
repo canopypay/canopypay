@@ -7,7 +7,7 @@ import {IPermissionedResolver} from "../../src/interfaces/ensv2/IEnsV2.sol";
 import {EnsName} from "../../src/libraries/EnsName.sol";
 import {EnsV2Sepolia} from "../../script/lib/EnsV2Sepolia.sol";
 import {EnsV2FleetFixture} from "../fixtures/EnsV2FleetFixture.sol";
-import {Dns} from "../utils/Dns.sol";
+import {Dns} from "../../script/lib/Dns.sol";
 
 /// @notice The Guard reading authority from the live ENSv2 contracts on a Sepolia fork.
 contract GuardOnEnsV2Test is EnsV2FleetFixture {

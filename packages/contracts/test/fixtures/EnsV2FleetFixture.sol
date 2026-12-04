@@ -8,7 +8,7 @@ import {IEthRegistrar, IPermissionedRegistry} from "../../src/interfaces/ensv2/I
 import {EnsName} from "../../src/libraries/EnsName.sol";
 import {EnsV2Sepolia} from "../../script/lib/EnsV2Sepolia.sol";
 import {FleetBuilder} from "../../script/lib/FleetBuilder.sol";
-import {Dns} from "../utils/Dns.sol";
+import {Dns} from "../../script/lib/Dns.sol";
 
 interface IMintable is IERC20 {
     function mint(address to, uint256 amount) external;
