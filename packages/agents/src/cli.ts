@@ -18,7 +18,7 @@ if (!isHex(privateKey)) throw new Error('AGENT_PRIVATE_KEY must be a 0x-prefixed
 
 const child = process.env.CHILD_AGENT_ADDRESS ?? '';
 const transport = http(process.env.SEPOLIA_RPC_URL);
-const report = await runAgent(
+const { report, steps } = await runAgent(
   {
     name: requireEnv('AGENT_NAME'),
     ...(isAddress(child) && { childAddress: child }),
@@ -31,4 +31,5 @@ const report = await runAgent(
   },
   task,
 );
+for (const step of steps) console.info(`${step.tool}: ${step.result}`);
 console.info(report);
