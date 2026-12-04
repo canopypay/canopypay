@@ -2,12 +2,6 @@
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
-  "[solidity]": { "editor.defaultFormatter": "JuanBlanco.solidity" },
-  "solidity.formatter": "forge",
-  "solidity.compileUsingRemoteVersion": "v0.8.28+commit.7893614a",
-  "solidity.packageDefaultDependenciesDirectory": "packages/contracts/node_modules",
-  "solidity.remappings": [
-    "forge-std/=packages/contracts/node_modules/forge-std/src/",
-    "@openzeppelin/contracts/=packages/contracts/node_modules/@openzeppelin/contracts/"
-  ]
+  "[solidity]": { "editor.defaultFormatter": "NomicFoundation.hardhat-solidity" },
+  "solidity.formatter": "forge"
 }
