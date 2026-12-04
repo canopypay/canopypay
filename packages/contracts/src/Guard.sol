@@ -8,6 +8,7 @@ import {Budgets} from "./guard/Budgets.sol";
 import {EnsAuthority} from "./guard/EnsAuthority.sol";
 import {Payees} from "./guard/Payees.sol";
 import {IUniversalResolver} from "./interfaces/IUniversalResolver.sol";
+import {ISwapRouter02} from "./interfaces/uniswap/IUniswapV3.sol";
 import {EnsName} from "./libraries/EnsName.sol";
 
 /// @title Guard
@@ -28,6 +29,8 @@ contract Guard is Budgets, Payees {
     uint16 public feeBps;
     address public feeVault;
     uint256 public proposalCount;
+    /// @notice Uniswap v3 router used by `payWithSwap`. Zero disables swapping.
+    ISwapRouter02 public swapRouter;
 
     mapping(uint256 id => Proposal) private _proposals;
 
@@ -60,12 +63,7 @@ contract Guard is Budgets, Payees {
         whenNotPaused
         returns (uint256 proposalId)
     {
-        if (amount == 0) revert ZeroAmount();
-
-        bytes32 agentNode = agentName.namehash();
-        Budget storage agentBudget = _budgets[agentNode];
-        if (!agentBudget.exists) revert UnknownName(agentNode);
-        if (msg.sender != _resolve(agentName, agentNode)) revert NotController(agentNode);
+        (bytes32 agentNode, Budget storage agentBudget) = _authorizeAgent(agentName, amount);
 
         if (amount <= agentBudget.autoLimit) {
             _execute(agentName, agentNode, payeeName, amount);
@@ -80,6 +78,46 @@ contract Guard is Budgets, Payees {
         _proposals[proposalId] =
             Proposal({agentName: agentName, payeeName: payeeName, amount: amount});
         emit Proposed(proposalId, agentNode, payeeNode, amount);
+    }
+
+    /// @notice Pays a payee in the token it prefers by swapping the treasury token on Uniswap.
+    /// @dev The budget is charged `amountIn` in the treasury token. Only for amounts within the
+    /// agent's automatic limit; larger payments go through `pay` and its approval.
+    /// @param minOut Least amount of the payee's token that must arrive, or the call reverts.
+    function payWithSwap(
+        bytes calldata agentName,
+        bytes calldata payeeName,
+        uint256 amountIn,
+        uint256 minOut
+    ) external whenNotPaused returns (uint256 amountOut) {
+        (bytes32 agentNode, Budget storage agentBudget) = _authorizeAgent(agentName, amountIn);
+        if (amountIn > agentBudget.autoLimit) {
+            revert AboveAutoLimit(agentNode, agentBudget.autoLimit);
+        }
+        if (address(swapRouter) == address(0)) revert SwapDisabled();
+
+        (bytes32 payeeNode, address to) = _payeeAddress(payeeName);
+        SwapPreference memory preference = payeeTokenOf(payeeNode);
+        if (preference.token == address(0)) revert NoPayeeToken(payeeNode);
+
+        _charge(agentName, agentNode, amountIn);
+        uint256 fee = (amountIn * feeBps) / BPS_DENOMINATOR;
+
+        TOKEN.forceApprove(address(swapRouter), amountIn - fee);
+        amountOut = swapRouter.exactInputSingle(
+            ISwapRouter02.ExactInputSingleParams({
+                tokenIn: address(TOKEN),
+                tokenOut: preference.token,
+                fee: preference.poolFee,
+                recipient: to,
+                amountIn: amountIn - fee,
+                amountOutMinimum: minOut,
+                sqrtPriceLimitX96: 0
+            })
+        );
+        emit PaidWithSwap(agentNode, payeeNode, to, amountIn, preference.token, amountOut, fee);
+
+        if (fee != 0) TOKEN.safeTransfer(feeVault, fee);
     }
 
     /// @notice Executes a proposal. Callable by the controller of the proposer's parent name.
@@ -112,6 +150,11 @@ contract Guard is Budgets, Payees {
         emit FeeSet(feeBps_, feeVault_);
     }
 
+    function setSwapRouter(ISwapRouter02 router) external onlyOwner {
+        swapRouter = router;
+        emit SwapRouterSet(address(router));
+    }
+
     function withdraw(address to, uint256 amount) external onlyOwner {
         TOKEN.safeTransfer(to, amount);
     }
@@ -142,6 +185,20 @@ contract Guard is Budgets, Payees {
 
         TOKEN.safeTransfer(to, amount - fee);
         if (fee != 0) TOKEN.safeTransfer(feeVault, fee);
+    }
+
+    /// @dev The caller must be the address the agent's name resolves to.
+    function _authorizeAgent(bytes calldata agentName, uint256 amount)
+        private
+        view
+        returns (bytes32 agentNode, Budget storage agentBudget)
+    {
+        if (amount == 0) revert ZeroAmount();
+
+        agentNode = agentName.namehash();
+        agentBudget = _budgets[agentNode];
+        if (!agentBudget.exists) revert UnknownName(agentNode);
+        if (msg.sender != _resolve(agentName, agentNode)) revert NotController(agentNode);
     }
 
     function _takeProposal(uint256 id) private returns (Proposal memory proposal) {
