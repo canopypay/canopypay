@@ -1,5 +1,6 @@
 import { deployment, type FleetMember } from '@canopypay/sdk';
 
+import { EXPLORER_URL } from '@/lib/chain';
 import { formatAmount, shortAddress } from '@/lib/format';
 import { getFleet, getVerifiedAgentId } from '@/lib/queries';
 
@@ -15,10 +16,10 @@ async function MemberRow({ member }: Readonly<{ member: FleetMember }>) {
   return (
     <li className="py-4" style={{ paddingLeft: `${depthOf(member.name) * 1.5}rem` }}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <span>
-          <span className="font-medium">{member.name}</span>
+        <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span className="font-medium break-all">{member.name}</span>
           {agentId !== null && (
-            <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-900">
+            <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-sky-900">
               ERC-8004 agent {agentId}, verified
             </span>
           )}
@@ -27,16 +28,29 @@ async function MemberRow({ member }: Readonly<{ member: FleetMember }>) {
           {member.address === null ? (
             <span className="text-red-700">does not resolve, branch cut off</span>
           ) : (
-            shortAddress(member.address)
+            <a
+              href={`${EXPLORER_URL}/address/${member.address}`}
+              className="underline-offset-2 hover:underline"
+              aria-label={`${member.name} resolves to ${member.address}, view on the explorer`}
+            >
+              {shortAddress(member.address)}
+            </a>
           )}
         </span>
       </div>
-      <progress
-        className="mt-2 h-2 w-full accent-emerald-700"
-        value={Number(spent)}
-        max={Number(limit)}
+      <div
+        className="mt-2 h-2 w-full overflow-hidden rounded-full bg-neutral-200"
+        role="progressbar"
         aria-label={label}
-      />
+        aria-valuemin={0}
+        aria-valuemax={Number(limit)}
+        aria-valuenow={Number(spent)}
+      >
+        <div
+          className="h-full rounded-full bg-emerald-700"
+          style={{ width: `${limit === 0n ? 0 : Math.min(100, Number((spent * 100n) / limit))}%` }}
+        />
+      </div>
       <p className="mt-1 text-sm text-neutral-600">
         {label}
         {member.parent !== null && `, automatic up to ${formatAmount(autoLimit)}`}
