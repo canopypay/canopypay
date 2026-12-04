@@ -1,0 +1,28 @@
+{
+  "chainId": 11155111,
+  "deployedAt": "2026-12-04",
+  "guard": "0xA0FcC55310AFBDC6b1C024406DD22B16150B158c",
+  "token": "0x240B0316dF57887DBBE58B586508B19e633A14AA",
+  "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+  "owner": "0x3B4f0135465d444a5bD06Ab90fC59B73916C85F5",
+  "names": {
+    "canopypay.eth": {
+      "role": "root",
+      "address": "0x3B4f0135465d444a5bD06Ab90fC59B73916C85F5",
+      "registry": "0x49a1Da15EA9A9c768A198ECc12DB258bf349a499",
+      "resolver": "0x30ae1d4B24fBeCd0Eeda287f4C56De366e209a4b"
+    },
+    "ops.canopypay.eth": {
+      "role": "agent",
+      "address": "0xf74915386fb3f7000C64B807CF43ff3A97d92058"
+    },
+    "dataco.canopypay.eth": {
+      "role": "payee",
+      "address": "0xBD89Ee9C14a703CA7Dd0C9eA9b31562b9DD1D595"
+    }
+  },
+  "firstTransactions": {
+    "paid": "0x7a05c341536bd7ee8ee3e305f37d2bea5296b0e555d5d521a12edbb30240970b",
+    "refusedPayeeNotAllowed": "0xba5724d724eea0a86bcc1bd93398112ad89911092c4094adc01b1bf49030de0d"
+  }
+}
