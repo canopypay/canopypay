@@ -13,9 +13,10 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, type SyntheticEvent, useState } from 'react';
 import { type Address, getAddress, isAddressEqual, parseUnits } from 'viem';
 
+import { ConnectButton } from '@/components/connect-button';
 import { fieldOf } from '@/lib/form';
 import { shortAddress } from '@/lib/format';
-import { connect, useWallet } from '@/lib/use-wallet';
+import { useWallet } from '@/lib/use-wallet';
 import { connectWallet, explain } from '@/lib/wallet';
 
 const WEEK = 7n * 86_400n;
@@ -189,17 +190,9 @@ export function ActionForm(props: Readonly<ActionFormProps>) {
 
   if (account === null) {
     blocked = (
-      <button
-        type="button"
-        onClick={() =>
-          void connect().catch((error: unknown) => {
-            setMessage(explain(error));
-          })
-        }
-        className="self-start rounded-md bg-accent px-4 py-2 text-sm font-medium text-bg"
-      >
-        Connect wallet
-      </button>
+      <div>
+        <ConnectButton />
+      </div>
     );
   } else if ((action === 'agent' || action === 'payee') && !isAddressEqual(account, owner)) {
     blocked = (

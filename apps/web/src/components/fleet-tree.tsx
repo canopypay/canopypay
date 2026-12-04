@@ -18,7 +18,8 @@ async function MemberCard({
   const { limit, spent, autoLimit } = member.budget;
   const depth = Math.min(member.name.split('.').length - rootDepth, TONE_BY_DEPTH.length - 1);
   const tone = TONE_BY_DEPTH[depth] ?? 'blue';
-  const { ink } = CARD_TONES[tone];
+  const { ink, tint } = CARD_TONES[tone];
+  const percent = limit === 0n ? 0 : Math.min(100, Number((spent * 100n) / limit));
   const label = `${formatAmount(spent)} of ${formatAmount(limit)} USDC spent`;
 
   return (
@@ -30,10 +31,21 @@ async function MemberCard({
         bubble={member.name}
       >
         <div className="mt-auto pt-8">
-          <p className="font-serif text-3xl leading-none tabular-nums">
-            {formatAmount(spent)}
-            <span className="text-lg"> of {formatAmount(limit)} USDC</span>
-          </p>
+          <div className="flex items-end justify-between gap-3">
+            <p className="text-3xl leading-none font-semibold tabular-nums">
+              {formatAmount(spent)}
+              <span className="text-base font-normal text-black/60">
+                {' '}
+                / {formatAmount(limit)} USDC
+              </span>
+            </p>
+            <span
+              className="rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums"
+              style={{ background: tint, color: ink }}
+            >
+              {percent}%
+            </span>
+          </div>
           <div
             className="mt-3 h-2 w-full overflow-hidden rounded-full bg-black/10"
             role="progressbar"
@@ -46,11 +58,11 @@ async function MemberCard({
               className="h-full rounded-full"
               style={{
                 background: ink,
-                width: `${limit === 0n ? 0 : Math.min(100, Number((spent * 100n) / limit))}%`,
+                width: `${percent}%`,
               }}
             />
           </div>
-          <dl className="mt-4 space-y-1 text-sm">
+          <dl className="mt-5 space-y-1.5 border-t border-black/10 pt-4 text-sm [&_dt]:text-black/60">
             {member.parent !== null && (
               <div className="flex justify-between gap-3">
                 <dt>Automatic</dt>
@@ -76,7 +88,10 @@ async function MemberCard({
             {agentId !== null && (
               <div className="flex justify-between gap-3">
                 <dt>ERC-8004</dt>
-                <dd>agent {agentId}, verified</dd>
+                <dd className="flex items-center gap-1.5">
+                  agent {agentId}, verified
+                  <span aria-hidden="true" className="size-2 rounded-full bg-emerald-500" />
+                </dd>
               </div>
             )}
           </dl>

@@ -1,40 +1,24 @@
 import { refusalFromError, type SigningWallet } from '@canopypay/sdk';
-import {
-  createPublicClient,
-  createWalletClient,
-  custom,
-  type EIP1193Provider,
-  http,
-  type PublicClient,
-} from 'viem';
-import { sepolia } from 'viem/chains';
+import type { PublicClient } from 'viem';
+import { getAccount, getPublicClient, getWalletClient, switchChain } from 'wagmi/actions';
+import { sepolia } from 'wagmi/chains';
 
-/** Reads go to a public endpoint, so they do not depend on what the wallet is connected to. */
-const RPC_URL = 'https://ethereum-sepolia-rpc.publicnode.com';
+import { wagmiConfig } from './wagmi';
 
 export interface Connection {
   client: PublicClient;
   wallet: SigningWallet;
 }
 
-/** Connects the visitor's browser wallet on Sepolia. Throws with a readable message. */
+/** The connected wallet on Sepolia, ready to sign. Throws with a readable message. */
 export async function connectWallet(): Promise<Connection> {
-  const provider = (globalThis as { ethereum?: EIP1193Provider }).ethereum;
-  if (provider === undefined) throw new Error('No browser wallet was found.');
+  const account = getAccount(wagmiConfig);
+  if (!account.isConnected) throw new Error('Connect your wallet first.');
+  if (account.chainId !== sepolia.id) await switchChain(wagmiConfig, { chainId: sepolia.id });
 
-  const transport = custom(provider);
-  const connecting = createWalletClient({ chain: sepolia, transport });
-  const [account] = await connecting.requestAddresses();
-  if (account === undefined) throw new Error('The wallet returned no account.');
-  await connecting.switchChain({ id: sepolia.id });
-
-  return {
-    client: createPublicClient({
-      chain: sepolia,
-      transport: http(RPC_URL, { retryCount: 6, retryDelay: 1500 }),
-    }),
-    wallet: createWalletClient({ account, chain: sepolia, transport }),
-  };
+  const client = getPublicClient(wagmiConfig, { chainId: sepolia.id });
+  if (client === undefined) throw new Error('Sepolia is not configured.');
+  return { client, wallet: await getWalletClient(wagmiConfig, { chainId: sepolia.id }) };
 }
 
 /** One line a person can read for anything a wallet or the Guard throws. */
