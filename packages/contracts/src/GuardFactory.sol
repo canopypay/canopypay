@@ -20,7 +20,8 @@ interface IMintableToken is IERC20 {
 
 /// @title GuardFactory
 /// @notice Lets anyone start their own organisation: a `.eth` name on ENSv2 and a Guard that
-/// they own, in two transactions.
+/// they own, in two transactions. Every Guard it makes guards a name it registered to the
+/// Guard's first owner, so a Guard from this factory cannot claim someone else's name.
 /// @dev Testnet only. It pays the registration and fills the treasury by minting the test
 /// token, which has an open `mint`. The factory keeps no role on anything it creates.
 contract GuardFactory {
@@ -71,7 +72,8 @@ contract GuardFactory {
     }
 
     /// @notice Step one: creates the caller's registry and resolver and commits to the name.
-    /// @dev `launch` can follow once the registrar's minimum commitment age has passed.
+    /// @dev `launch` can follow once the registrar's minimum commitment age has passed. Calling
+    /// it again with a new secret starts the wait over.
     function reserve(string calldata label, bytes32 secret) external {
         Grant[] memory grants = new Grant[](1);
         grants[0] = Grant({account: msg.sender, roleBitmap: ALL_ROLES});
@@ -82,16 +84,21 @@ contract GuardFactory {
             (_rootName(label), COIN_TYPE_ETH, abi.encodePacked(msg.sender))
         );
 
-        address registry = PROXY_FACTORY.deployProxy(
-            REGISTRY_IMPL,
-            _salt(msg.sender, label, 0),
-            abi.encodeCall(IPermissionedRegistry.initialize, (grants))
-        );
-        address resolver = PROXY_FACTORY.deployProxy(
-            RESOLVER_IMPL,
-            _salt(msg.sender, label, 1),
-            abi.encodeCall(IPermissionedResolver.initialize, (grants, records))
-        );
+        address registry = registryOf(msg.sender, label);
+        address resolver = resolverOf(msg.sender, label);
+        // A second reservation, after a lost secret or an expired commitment, reuses both.
+        if (registry.code.length == 0) {
+            PROXY_FACTORY.deployProxy(
+                REGISTRY_IMPL,
+                _salt(msg.sender, label, 0),
+                abi.encodeCall(IPermissionedRegistry.initialize, (grants))
+            );
+            PROXY_FACTORY.deployProxy(
+                RESOLVER_IMPL,
+                _salt(msg.sender, label, 1),
+                abi.encodeCall(IPermissionedResolver.initialize, (grants, records))
+            );
+        }
         REGISTRAR.commit(
             REGISTRAR.makeCommitment(
                 label, msg.sender, secret, registry, resolver, NAME_DURATION, bytes32(0)
@@ -119,11 +126,6 @@ contract GuardFactory {
             bytes32(0)
         );
         return _create(msg.sender, _rootName(label), terms);
-    }
-
-    /// @notice Creates a Guard for a name the caller already has.
-    function create(bytes calldata rootName, Terms calldata terms) external returns (Guard) {
-        return _create(msg.sender, rootName, terms);
     }
 
     /// @notice The registry that holds the names below `label.eth` reserved by `owner`.
