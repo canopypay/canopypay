@@ -1,6 +1,13 @@
 import 'server-only';
 
-import { agentIdOf, type FleetMember, readFleet, verifyIdentity } from '@canopypay/sdk';
+import {
+  agentIdOf,
+  type FleetMember,
+  type Proposal,
+  readFleet,
+  readPendingProposals,
+  verifyIdentity,
+} from '@canopypay/sdk';
 import { cacheLife } from 'next/cache';
 
 import { type PayAttempt, readPayAttempts } from './activity';
@@ -17,6 +24,12 @@ export async function getPayAttempts(): Promise<PayAttempt[]> {
   'use cache';
   cacheLife('seconds');
   return readPayAttempts();
+}
+
+export async function getPendingProposals(): Promise<Proposal[]> {
+  'use cache';
+  cacheLife('seconds');
+  return readPendingProposals(client);
 }
 
 /** The ERC-8004 agent id of a name, when its link to the registry holds in both directions. */

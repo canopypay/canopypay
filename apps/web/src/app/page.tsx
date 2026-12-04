@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 
 import { FleetTree } from '@/components/fleet-tree';
 import { PayAttempts } from '@/components/pay-attempts';
+import { PendingProposals } from '@/components/pending-proposals';
 
 function Loading({ what }: Readonly<{ what: string }>) {
   return (
@@ -27,6 +28,15 @@ export default function DashboardPage() {
         </h2>
         <Suspense fallback={<Loading what="the fleet" />}>
           <FleetTree />
+        </Suspense>
+      </section>
+
+      <section className="mt-10" aria-labelledby="proposals-heading">
+        <h2 id="proposals-heading" className="text-lg font-semibold">
+          Waiting for approval
+        </h2>
+        <Suspense fallback={<Loading what="proposals" />}>
+          <PendingProposals />
         </Suspense>
       </section>
 
