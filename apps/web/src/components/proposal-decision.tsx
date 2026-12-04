@@ -51,13 +51,13 @@ export function ProposalDecision({ id }: Readonly<{ id: string }>) {
   }
 
   return (
-    <div className="mt-2">
+    <div className="mt-auto pt-6">
       <div className="flex gap-2">
         <button
           type="button"
           disabled={pending !== null}
           onClick={() => void onDecide('approve')}
-          className="rounded bg-accent px-3 py-1.5 text-sm font-medium text-bg disabled:opacity-50"
+          className="rounded-md bg-[#16202a] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
         >
           {pending === 'approve' ? 'Approving…' : 'Approve'}
         </button>
@@ -65,12 +65,12 @@ export function ProposalDecision({ id }: Readonly<{ id: string }>) {
           type="button"
           disabled={pending !== null}
           onClick={() => void onDecide('reject')}
-          className="rounded border border-line px-3 py-1.5 text-sm disabled:opacity-50"
+          className="rounded-md border border-[#16202a]/40 px-4 py-2 text-sm font-medium disabled:opacity-50"
         >
           {pending === 'reject' ? 'Rejecting…' : 'Reject'}
         </button>
       </div>
-      <p aria-live="polite" className="mt-2 text-sm text-soft">
+      <p aria-live="polite" className="mt-2 min-h-5 text-sm">
         {message}
       </p>
     </div>

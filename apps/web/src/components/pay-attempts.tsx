@@ -2,48 +2,70 @@ import { EXPLORER_URL } from '@/lib/chain';
 import { formatAmount } from '@/lib/format';
 import { getPayAttempts } from '@/lib/queries';
 
-const OUTCOME_STYLE = {
-  paid: 'bg-emerald-100 text-emerald-900',
-  'awaiting approval': 'bg-amber-100 text-amber-900',
-  refused: 'bg-red-100 text-red-900',
+import { CARD_TONES } from './name-card';
+
+const OUTCOME_TONE = {
+  paid: CARD_TONES.green,
+  'awaiting approval': CARD_TONES.cream,
+  refused: CARD_TONES.pink,
 } as const;
 
 export async function PayAttempts() {
   const attempts = await getPayAttempts();
   if (attempts.length === 0) {
-    return <p className="py-4 text-soft">No payment attempts yet.</p>;
+    return <p className="text-soft">No payment attempts yet.</p>;
   }
 
   return (
-    <ul className="divide-y divide-line">
-      {attempts.map((attempt) => (
-        <li key={attempt.hash} className="py-4">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs font-medium ${OUTCOME_STYLE[attempt.outcome]}`}
-            >
-              {attempt.outcome}
+    <ol className="border-t border-line">
+      {attempts.map((attempt, index) => {
+        const tone = OUTCOME_TONE[attempt.outcome];
+        return (
+          <li
+            key={attempt.hash}
+            className="grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-1 border-b border-line py-5 sm:grid-cols-[auto_9rem_1fr_auto]"
+          >
+            <span className="text-sm text-soft tabular-nums">
+              {String(attempts.length - index).padStart(2, '0')}
             </span>
             <span>
-              <span className="font-medium">{attempt.agentName}</span> to{' '}
-              <span className="font-medium">{attempt.payeeName}</span>,{' '}
-              {formatAmount(attempt.amount)} USDC
-              {attempt.isSwap && ', swapped on Uniswap to the token the payee prefers'}
+              <span
+                className="rounded-md px-2.5 py-1 font-mono text-xs font-semibold tracking-wider uppercase"
+                style={{ background: tone.background, color: tone.ink }}
+              >
+                {attempt.outcome === 'awaiting approval' ? 'waiting' : attempt.outcome}
+              </span>
             </span>
-          </div>
-          {attempt.reason !== null && (
-            <p className="mt-1 text-sm text-rose-300">{attempt.reason}</p>
-          )}
-          <a
-            className="mt-1 inline-block text-sm text-soft underline"
-            href={`${EXPLORER_URL}/tx/${attempt.hash}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            View transaction in block {attempt.block}
-          </a>
-        </li>
-      ))}
-    </ul>
+            <div className="max-sm:col-span-2">
+              <p>
+                <span className="font-medium">{attempt.agentName}</span>
+                <span className="text-soft"> to </span>
+                <span className="font-medium">{attempt.payeeName}</span>
+              </p>
+              {attempt.isSwap && (
+                <p className="mt-1 text-sm text-soft">
+                  Swapped on Uniswap to the token the payee prefers.
+                </p>
+              )}
+              {attempt.reason !== null && (
+                <p className="mt-1 text-sm text-rose-300">{attempt.reason}</p>
+              )}
+              <a
+                className="mt-1 inline-block text-sm text-soft underline underline-offset-2"
+                href={`${EXPLORER_URL}/tx/${attempt.hash}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Transaction in block {attempt.block}
+              </a>
+            </div>
+            <p className="font-serif text-3xl leading-none tabular-nums max-sm:col-span-2">
+              {formatAmount(attempt.amount)}
+              <span className="font-sans text-sm text-soft"> USDC</span>
+            </p>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
