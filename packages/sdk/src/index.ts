@@ -14,3 +14,4 @@ export {
 } from './guard.ts';
 export { dnsDecode, dnsEncode, nodeOf, parentName } from './names.ts';
 export { resolveAddress, resolveText } from './resolve.ts';
+export { findRegistry, type SpawnArgs, spawnChild } from './spawn.ts';

@@ -9,10 +9,11 @@ export interface Deployment {
   token: Address;
   universalResolver: Address;
   rootName: string;
+  /** The registry that holds the names directly below the root. */
+  rootRegistry: Address;
 }
 
-const rootName = Object.entries(sepolia.names).find(([, entry]) => entry.role === 'root')?.[0];
-if (rootName === undefined) throw new Error('Deployment file has no root name');
+const rootName = 'canopypay.eth';
 
 export const deployment: Deployment = {
   chainId: sepolia.chainId,
@@ -21,6 +22,7 @@ export const deployment: Deployment = {
   token: getAddress(sepolia.token),
   universalResolver: getAddress(sepolia.universalResolver),
   rootName,
+  rootRegistry: getAddress(sepolia.names[rootName].registry),
 };
 
 /** Decimals of the treasury token (test USDC). */

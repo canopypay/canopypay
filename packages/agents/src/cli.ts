@@ -1,4 +1,4 @@
-import { createPublicClient, createWalletClient, http, isHex } from 'viem';
+import { createPublicClient, createWalletClient, http, isAddress, isHex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { sepolia } from 'viem/chains';
 
@@ -16,10 +16,12 @@ if (task === '') throw new Error('Usage: pnpm agent "<task in plain language>"')
 const privateKey = requireEnv('AGENT_PRIVATE_KEY');
 if (!isHex(privateKey)) throw new Error('AGENT_PRIVATE_KEY must be a 0x-prefixed hex key');
 
+const child = process.env.CHILD_AGENT_ADDRESS ?? '';
 const transport = http(process.env.SEPOLIA_RPC_URL);
 const report = await runAgent(
   {
     name: requireEnv('AGENT_NAME'),
+    ...(isAddress(child) && { childAddress: child }),
     client: createPublicClient({ chain: sepolia, transport }),
     wallet: createWalletClient({
       account: privateKeyToAccount(privateKey),
