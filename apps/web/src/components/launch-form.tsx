@@ -22,6 +22,7 @@ const WEEK = 7n * 86_400n;
 const PAYEE_COOLDOWN = 2n * 86_400n;
 /** Extra seconds after the commitment age, so the block that includes the launch is late enough. */
 const WAIT_MARGIN_SECONDS = 15;
+const STEPS = ['Reserve the name', 'Wait a minute', 'Launch the Guard'] as const;
 const INPUT = 'mt-2 w-full rounded-md border border-line bg-transparent p-3';
 
 function wait(seconds: number): Promise<void> {
@@ -33,7 +34,9 @@ function wait(seconds: number): Promise<void> {
 export function LaunchForm() {
   const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState('Needs a little Sepolia ETH for gas.');
+  /** Index into STEPS of the step in progress; -1 before the visitor starts. */
+  const [step, setStep] = useState(-1);
   const [organisations, setOrganisations] = useState<Organisation[] | null>(null);
 
   async function launch(label: string, limit: bigint): Promise<void> {
@@ -41,14 +44,17 @@ export function LaunchForm() {
     if (!(await isLabelAvailable(client, label))) throw new Error(`${label}.eth is taken.`);
 
     const secret: Hex = toHex(crypto.getRandomValues(new Uint8Array(32)));
-    setMessage('1 of 2. Confirm the reservation in your wallet.');
+    setStep(0);
+    setMessage('Confirm the reservation in your wallet.');
     await reserveName(client, wallet, label, secret);
 
     const seconds = Number(await readCommitmentAge(client)) + WAIT_MARGIN_SECONDS;
-    setMessage(`Reserved. ENS asks for a ${seconds} second wait. Keep this tab open.`);
+    setStep(1);
+    setMessage(`ENS asks for a ${seconds} second wait. Keep this tab open.`);
     await wait(seconds);
 
-    setMessage('2 of 2. Confirm the launch in your wallet.');
+    setStep(2);
+    setMessage('Confirm the launch in your wallet.');
     const { guard } = await launchOrganisation(client, wallet, {
       label,
       secret,
@@ -66,6 +72,7 @@ export function LaunchForm() {
       await launch(fieldOf(form, 'label'), limit);
     } catch (error) {
       setMessage(explain(error));
+      setStep(-1);
       setIsBusy(false);
     }
   }
@@ -123,6 +130,19 @@ export function LaunchForm() {
         >
           {isBusy ? 'Launching…' : 'Launch'}
         </button>
+        <ol className="mt-6 grid gap-2 sm:grid-cols-3">
+          {STEPS.map((label, index) => (
+            <li
+              key={label}
+              aria-current={index === step ? 'step' : undefined}
+              className={`rounded-md border px-3 py-2 text-sm ${
+                index === step ? 'border-accent text-ink' : 'border-line text-soft'
+              } ${index < step ? 'line-through' : ''}`}
+            >
+              {index + 1}. {label}
+            </li>
+          ))}
+        </ol>
         <p aria-live="polite" className="mt-3 min-h-6 text-sm text-soft">
           {message}
         </p>

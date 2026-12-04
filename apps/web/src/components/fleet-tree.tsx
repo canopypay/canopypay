@@ -100,7 +100,7 @@ export async function FleetTree({ guard }: Readonly<{ guard: Address }>) {
   );
 
   return (
-    <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
       {ordered.map((member) => (
         <MemberCard key={member.node} member={member} rootDepth={rootDepth} />
       ))}

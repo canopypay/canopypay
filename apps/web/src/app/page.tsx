@@ -1,7 +1,7 @@
 import { deployment } from '@canopypay/sdk';
+import { redirect } from 'next/navigation';
 
-import { Dashboard } from '@/components/dashboard';
-
-export default function DemoPage() {
-  return <Dashboard guard={deployment.guard} rootName={deployment.rootName} />;
+/** The app opens on the demo organisation. */
+export default function HomePage(): never {
+  redirect(`/g/${deployment.guard}`);
 }

@@ -15,7 +15,7 @@ export async function PendingProposals({ guard }: Readonly<{ guard: Address }>) 
   }
 
   return (
-    <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-5 md:grid-cols-2">
       {proposals.map((proposal) => {
         const agent = dnsDecode(proposal.agentName);
         return (

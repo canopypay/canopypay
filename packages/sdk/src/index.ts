@@ -44,6 +44,7 @@ export {
   createName,
   findRegistry,
   type NameArgs,
+  readPayees,
   type SpawnArgs,
   spawnChild,
 } from './spawn.ts';

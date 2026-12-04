@@ -11,7 +11,7 @@ import {
 import { type Deployment, deployment } from './deployment.ts';
 import { guardAbi } from './generated/guard-abi.ts';
 import { allocate, type SigningWallet } from './guard.ts';
-import { dnsEncode, nodeOf } from './names.ts';
+import { dnsDecode, dnsEncode, nodeOf } from './names.ts';
 
 /** ENSv2 contracts on Sepolia used to create a subname. */
 const VERIFIABLE_FACTORY: Address = '0xDa70306C98E97eCe36F997a21368e53298572991';
@@ -220,4 +220,29 @@ export async function allowPayee(
     args: [dnsEncode(name), true],
   });
   return wallet.writeContract(request);
+}
+
+/** Every name the Guard may pay now, with the address it is pinned to, from its own events. */
+export async function readPayees(
+  client: PublicClient,
+  target: Deployment = deployment,
+): Promise<{ name: string; address: Address }[]> {
+  const logs = await client.getContractEvents({
+    address: target.guard,
+    abi: guardAbi,
+    eventName: 'PayeeAllowed',
+    fromBlock: target.guardDeployBlock,
+  });
+
+  // Later events replace earlier ones for the same name.
+  const payees = new Map<string, Address | null>();
+  for (const { args } of logs) {
+    if (args.payeeName === undefined || args.accepted === undefined) continue;
+    payees.set(dnsDecode(args.payeeName), args.allowed === true ? args.accepted : null);
+  }
+  const allowed: { name: string; address: Address }[] = [];
+  for (const [name, address] of payees) {
+    if (address !== null) allowed.push({ name, address });
+  }
+  return allowed;
 }

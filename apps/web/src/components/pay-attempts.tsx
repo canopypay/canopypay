@@ -12,8 +12,12 @@ const OUTCOME_TONE = {
   refused: CARD_TONES.pink,
 } as const;
 
-export async function PayAttempts({ guard }: Readonly<{ guard: Address }>) {
-  const attempts = await getPayAttempts(guard);
+export async function PayAttempts({
+  guard,
+  limit = Infinity,
+}: Readonly<{ guard: Address; limit?: number }>) {
+  const all = await getPayAttempts(guard);
+  const attempts = all.slice(0, limit);
   if (attempts.length === 0) {
     return <p className="text-soft">No payment attempts yet.</p>;
   }
@@ -28,7 +32,7 @@ export async function PayAttempts({ guard }: Readonly<{ guard: Address }>) {
             className="grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-1 border-b border-line py-5 sm:grid-cols-[auto_9rem_1fr_auto]"
           >
             <span className="text-sm text-soft tabular-nums">
-              {String(attempts.length - index).padStart(2, '0')}
+              {String(all.length - index).padStart(2, '0')}
             </span>
             <span>
               <span
