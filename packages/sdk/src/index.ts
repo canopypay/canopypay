@@ -48,3 +48,4 @@ export {
   type SpawnArgs,
   spawnChild,
 } from './spawn.ts';
+export { sepoliaTransport } from './transport.ts';
