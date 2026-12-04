@@ -1,4 +1,4 @@
-import { type Address, type Hex, type PublicClient, type WalletClient } from 'viem';
+import type { Account, Chain, Hex, PublicClient, Transport, WalletClient } from 'viem';
 
 import { deployment } from './deployment.ts';
 import { guardAbi } from './generated/guard-abi.ts';
@@ -41,10 +41,8 @@ export async function readProposal(client: PublicClient, id: bigint): Promise<Pr
   return proposal.amount === 0n ? null : { id, ...proposal };
 }
 
-interface WriteContext {
-  wallet: WalletClient;
-  account: Address;
-}
+/** A wallet that signs with its own account, such as an agent's key. */
+export type SigningWallet = WalletClient<Transport, Chain, Account>;
 
 /**
 Asks the Guard to pay `payeeName` from the budget of `agentName`.
@@ -52,12 +50,12 @@ Simulates first, so a refusal throws before any gas is spent; see `refusalFromEr
 */
 export async function pay(
   client: PublicClient,
-  { wallet, account }: WriteContext,
+  wallet: SigningWallet,
   args: { agentName: string; payeeName: string; amount: bigint },
 ): Promise<Hex> {
   const { request } = await client.simulateContract({
     ...guard,
-    account,
+    account: wallet.account,
     functionName: 'pay',
     args: [dnsEncode(args.agentName), dnsEncode(args.payeeName), args.amount],
   });
@@ -67,7 +65,7 @@ export async function pay(
 /** Gives `childName` a budget carved from `parentName`. The caller must control the parent. */
 export async function allocate(
   client: PublicClient,
-  { wallet, account }: WriteContext,
+  wallet: SigningWallet,
   args: {
     parentName: string;
     childName: string;
@@ -78,7 +76,7 @@ export async function allocate(
 ): Promise<Hex> {
   const { request } = await client.simulateContract({
     ...guard,
-    account,
+    account: wallet.account,
     functionName: 'allocate',
     args: [
       dnsEncode(args.parentName),
