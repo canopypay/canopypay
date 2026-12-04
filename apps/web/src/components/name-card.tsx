@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 
-/** The pastel panels of the landing's wall cards, with inks dark enough for white text. */
+/** Near white panels washed with one tint; the ink is dark enough to read on the tint. */
 export const CARD_TONES = {
-  blue: { background: '#cfe0e8', ink: '#0b6aa3' },
-  pink: { background: '#f3d3e0', ink: '#a82f68' },
-  lilac: { background: '#ddd3f0', ink: '#5a40b0' },
-  green: { background: '#d3e8d6', ink: '#17703d' },
-  cream: { background: '#f1e6d6', ink: '#8a4e1e' },
+  blue: { tint: '#cfe3f7', ink: '#0b5c94' },
+  pink: { tint: '#f9d3e3', ink: '#a3245f' },
+  lilac: { tint: '#ddd3f7', ink: '#4f37a8' },
+  green: { tint: '#d0ecd6', ink: '#17703d' },
+  cream: { tint: '#f5e4cc', ink: '#8a4e1e' },
 } as const;
 
 export type CardTone = keyof typeof CARD_TONES;
@@ -25,7 +25,7 @@ function hash(text: string): number {
 function Identicon({ seed, ink }: Readonly<{ seed: string; ink: string }>) {
   const bits = hash(seed);
   return (
-    <div aria-hidden="true" className="grid size-14 shrink-0 grid-cols-5 gap-0.5">
+    <div aria-hidden="true" className="grid size-9 shrink-0 grid-cols-5 gap-px">
       {Array.from({ length: GRID * GRID }, (_, index) => {
         const column = index % GRID;
         const row = Math.floor(index / GRID);
@@ -46,20 +46,28 @@ interface NameCardProps {
 }
 
 export function NameCard({ tone, kicker, title, bubble, children }: Readonly<NameCardProps>) {
-  const { background, ink } = CARD_TONES[tone];
+  const { tint, ink } = CARD_TONES[tone];
+  const pill = { background: tint, color: ink };
   return (
-    <article className="flex h-full flex-col rounded-2xl p-6 text-[#16202a]" style={{ background }}>
+    <article
+      className="flex h-full flex-col rounded-3xl p-6 text-[#16202a] shadow-lg"
+      style={{ background: `linear-gradient(140deg, #fff 35%, ${tint})` }}
+    >
       <div className="flex items-start justify-between gap-4">
-        <p className="font-mono text-xs font-semibold tracking-wider uppercase">{kicker}</p>
-        <Identicon seed={bubble} ink={ink} />
+        <p className="rounded-full px-3 py-1 text-sm font-medium" style={pill}>
+          {kicker}
+        </p>
+        <div className="rounded-2xl bg-white/70 p-2.5 shadow-sm">
+          <Identicon seed={bubble} ink={ink} />
+        </div>
       </div>
       {/* The title has the full width, so a long label wraps only when it must. */}
-      <h3 className="mt-3 font-serif text-4xl leading-none tracking-tight [overflow-wrap:anywhere]">
+      <h3 className="mt-2 text-3xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]">
         {title}
       </h3>
       <p
-        className="mt-5 max-w-full self-start rounded-md px-3 py-1.5 font-mono text-sm font-semibold [overflow-wrap:anywhere] text-white"
-        style={{ background: ink }}
+        className="mt-3 max-w-full self-start rounded-2xl px-3 py-1 text-sm font-medium [overflow-wrap:anywhere]"
+        style={pill}
       >
         {bubble}
       </p>
