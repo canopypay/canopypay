@@ -2,6 +2,7 @@ import { createPublicClient, http, type PublicClient, zeroAddress } from 'viem';
 import { sepolia } from 'viem/chains';
 
 import {
+  agentIdOf,
   deployment,
   dnsEncode,
   type FleetMember,
@@ -9,6 +10,7 @@ import {
   readFleet,
   refusalFromError,
   resolveText,
+  verifyIdentity,
 } from '../src/index.ts';
 
 /**
@@ -69,6 +71,15 @@ function simulatePay(
 
 async function checkAgent(agent: FleetMember, parent: FleetMember): Promise<void> {
   const address = agent.address ?? zeroAddress;
+  const agentId = agentIdOf(agent.name);
+  if (agentId !== null) {
+    const identity = await verifyIdentity(client, agent.name, agentId);
+    report(
+      identity.nameClaimsEntry && identity.entryClaimsName && identity.ownerIsController,
+      `${agent.name} is ERC-8004 agent ${agentId}, linked both ways`,
+      `name claims entry: ${identity.nameClaimsEntry}, entry claims name: ${identity.entryClaimsName}, owner is controller: ${identity.ownerIsController}`,
+    );
+  }
   report(
     agent.budget.limit <= parent.budget.limit,
     `${agent.name} cannot spend more than ${parent.name} allows`,

@@ -15,7 +15,8 @@
     },
     "ops.canopypay.eth": {
       "role": "agent",
-      "address": "0xf74915386fb3f7000C64B807CF43ff3A97d92058"
+      "address": "0xf74915386fb3f7000C64B807CF43ff3A97d92058",
+      "agentId": 11584
     },
     "dataco.canopypay.eth": {
       "role": "payee",
@@ -24,7 +25,8 @@
     },
     "research.ops.canopypay.eth": {
       "role": "agent",
-      "address": "0xac48b3Aa445598155975F5404B7CEA0b74aA9356"
+      "address": "0xac48b3Aa445598155975F5404B7CEA0b74aA9356",
+      "agentId": 11585
     }
   },
   "firstTransactions": {
@@ -39,5 +41,6 @@
     "pool": "0xe4272Dbd88f49402789deBc46Ac3f89F3955EF48",
     "poolFee": 3000,
     "weth": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
-  }
+  },
+  "identityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e"
 }

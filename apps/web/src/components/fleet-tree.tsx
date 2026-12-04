@@ -1,20 +1,28 @@
 import { deployment, type FleetMember } from '@canopypay/sdk';
 
 import { formatAmount, shortAddress } from '@/lib/format';
-import { getFleet } from '@/lib/queries';
+import { getFleet, getVerifiedAgentId } from '@/lib/queries';
 
 function depthOf(name: string): number {
   return name.split('.').length - deployment.rootName.split('.').length;
 }
 
-function MemberRow({ member }: Readonly<{ member: FleetMember }>) {
+async function MemberRow({ member }: Readonly<{ member: FleetMember }>) {
+  const agentId = await getVerifiedAgentId(member.name);
   const { limit, spent, autoLimit } = member.budget;
   const label = `${formatAmount(spent)} of ${formatAmount(limit)} USDC spent`;
 
   return (
     <li className="py-4" style={{ paddingLeft: `${depthOf(member.name) * 1.5}rem` }}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <span className="font-medium">{member.name}</span>
+        <span>
+          <span className="font-medium">{member.name}</span>
+          {agentId !== null && (
+            <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-900">
+              ERC-8004 agent {agentId}, verified
+            </span>
+          )}
+        </span>
         <span className="font-mono text-sm text-neutral-500">
           {member.address === null ? (
             <span className="text-red-700">does not resolve, branch cut off</span>

@@ -57,6 +57,7 @@ ENS is the chain of authority, not a label on top of one.
 - **Delegation.** An agent holds the registrar role in the registry of its own name, so it can create helpers below itself and nowhere else.
 - **Payees are names.** Agents pay ENS names, never raw addresses. When a payee's address record changes, the new address is unpayable until it has been noted and has stayed the same for a cooldown.
 - **Revocation.** Unregister a name and its branch stops resolving. Clear its address and the Guard's walk up the tree cuts the branch off.
+- **Agent identity.** Each agent is registered in the ERC-8004 IdentityRegistry with its own key and linked from its name with an ENSIP-25 record. The link is checked in both directions, and the registry entry must be owned by the address the name resolves to.
 - **Discovery.** The root name carries a `guard` text record with the address of its Guard.
 
 ## How Uniswap is used
