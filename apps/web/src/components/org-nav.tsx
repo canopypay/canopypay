@@ -39,7 +39,7 @@ export function OrgNav({ guard, badges }: Readonly<{ guard: string; badges: Badg
   const base = `/g/${guard}`;
 
   return (
-    <ul className="flex gap-6 overflow-x-auto">
+    <ul className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-white/5 p-1">
       {SECTIONS.map(({ path, label }) => {
         const href = `${base}${path}`;
         const isCurrent = pathname === href;
@@ -49,10 +49,8 @@ export function OrgNav({ guard, badges }: Readonly<{ guard: string; badges: Badg
             <Link
               href={href}
               aria-current={isCurrent ? 'page' : undefined}
-              className={`flex items-center gap-2 border-b-2 py-3 whitespace-nowrap ${
-                isCurrent
-                  ? 'border-accent text-accent'
-                  : 'border-transparent text-soft hover:text-ink'
+              className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-sm whitespace-nowrap transition-colors ${
+                isCurrent ? 'bg-white/10 text-ink' : 'text-soft hover:text-ink'
               }`}
             >
               {label}
