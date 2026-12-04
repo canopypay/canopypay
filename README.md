@@ -80,7 +80,7 @@ Anyone can start an organisation on Sepolia; nothing is specific to `canopypay.e
 - In the browser: [app.canopypay.site/new](https://app.canopypay.site/new). Pick a name, confirm two transactions about a minute apart, and you own `<name>.eth` and a Guard with a test treasury. The page then opens your dashboard at `/g/<guard address>`, where you add agents and payees, pay as an agent and approve proposals with your wallet.
 - From a terminal: `FOUNDER_PRIVATE_KEY=0x... pnpm launch <name>`.
 
-Both go through `GuardFactory` (`0x1DB666df7068D806742DfE3Da9c249fBE4174c44`), which registers the name on ENSv2, creates the Guard and hands ownership to the caller. It keeps no role on what it creates. Testnet only: it pays the registration and fills the treasury by minting the test token. `canopy-selfserve-1.eth` was started this way and its agent has paid its payee.
+Both go through `GuardFactory` (`0xBa5F4496E5f631414FFA7C3acdA6EBB90b4b55ce`), which registers the name on ENSv2, creates the Guard and hands ownership to the caller. It keeps no role on what it creates. Testnet only: it pays the registration and fills the treasury by minting the test token. `canopy-selfserve-2.eth` was started this way and its agent has paid its payee.
 
 ## Live deployment (Sepolia)
 

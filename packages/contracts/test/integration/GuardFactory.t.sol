@@ -26,17 +26,7 @@ contract GuardFactoryTest is SepoliaFork, FleetBuilder {
 
     function test_StrangerLaunchesAndAgentPays() public {
         _forkSepolia();
-        GuardFactory factory = new GuardFactory(
-            GuardFactory.Ens({
-                registrar: EnsV2Sepolia.ETH_REGISTRAR,
-                proxyFactory: EnsV2Sepolia.VERIFIABLE_FACTORY,
-                registryImpl: EnsV2Sepolia.USER_REGISTRY_IMPL,
-                resolverImpl: EnsV2Sepolia.PERMISSIONED_RESOLVER_IMPL,
-                universalResolver: EnsV2Sepolia.UNIVERSAL_RESOLVER
-            }),
-            USDC,
-            ISwapRouter02(SWAP_ROUTER)
-        );
+        GuardFactory factory = _deployFactory();
 
         vm.startPrank(founder);
         factory.reserve(LABEL, SECRET);
@@ -64,9 +54,50 @@ contract GuardFactoryTest is SepoliaFork, FleetBuilder {
         assertEq(USDC.balanceOf(supplier), 25e6);
     }
 
-    function test_TreasuryIsCapped() public {
+    function test_ReservingAgainAfterALostSecretStillLaunches() public {
         _forkSepolia();
-        GuardFactory factory = new GuardFactory(
+        GuardFactory factory = _deployFactory();
+        uint64 age = EnsV2Sepolia.ETH_REGISTRAR.MIN_COMMITMENT_AGE();
+
+        vm.startPrank(founder);
+        factory.reserve(LABEL, keccak256("a secret the founder lost"));
+        skip(age + 1);
+        factory.reserve(LABEL, SECRET);
+        skip(age + 1);
+        Guard guard = factory.launch(LABEL, SECRET, _terms(0));
+        vm.stopPrank();
+
+        assertEq(guard.owner(), founder);
+    }
+
+    function test_RevertWhen_AnotherCallerLaunchesAReservedName() public {
+        _forkSepolia();
+        GuardFactory factory = _deployFactory();
+
+        vm.prank(founder);
+        factory.reserve(LABEL, SECRET);
+        skip(EnsV2Sepolia.ETH_REGISTRAR.MIN_COMMITMENT_AGE() + 1);
+
+        vm.prank(makeAddr("canopy factory thief"));
+        vm.expectRevert();
+        factory.launch(LABEL, SECRET, _terms(0));
+    }
+
+    function test_RevertWhen_TreasuryIsAboveTheCap() public {
+        _forkSepolia();
+        GuardFactory factory = _deployFactory();
+        uint256 max = factory.MAX_TREASURY();
+
+        vm.startPrank(founder);
+        factory.reserve(LABEL, SECRET);
+        skip(EnsV2Sepolia.ETH_REGISTRAR.MIN_COMMITMENT_AGE() + 1);
+        vm.expectRevert(abi.encodeWithSelector(GuardFactory.TreasuryTooLarge.selector, max));
+        factory.launch(LABEL, SECRET, _terms(max + 1));
+        vm.stopPrank();
+    }
+
+    function _deployFactory() private returns (GuardFactory) {
+        return new GuardFactory(
             GuardFactory.Ens({
                 registrar: EnsV2Sepolia.ETH_REGISTRAR,
                 proxyFactory: EnsV2Sepolia.VERIFIABLE_FACTORY,
@@ -77,10 +108,6 @@ contract GuardFactoryTest is SepoliaFork, FleetBuilder {
             USDC,
             ISwapRouter02(SWAP_ROUTER)
         );
-
-        uint256 max = factory.MAX_TREASURY();
-        vm.expectRevert(abi.encodeWithSelector(GuardFactory.TreasuryTooLarge.selector, max));
-        factory.create(Dns.encode(LABEL, "eth"), _terms(max + 1));
     }
 
     function _terms(uint256 treasury) private pure returns (GuardFactory.Terms memory) {
