@@ -30,6 +30,8 @@ export interface AgentContext {
   wallet: SigningWallet;
   /** Address of the helper this agent may delegate to. Without it the agent cannot spawn. */
   childAddress?: Address;
+  /** Called after every tool call with what was asked and what came back. */
+  onStep?: (step: { tool: string; input: unknown; result: string }) => void;
 }
 
 /**
@@ -38,7 +40,16 @@ export interface AgentContext {
  */
 // The return type is inferred: it carries each tool's input schema.
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type -- see above
-export function createTools({ name, client, wallet, childAddress }: AgentContext) {
+export function createTools({ name, client, wallet, childAddress, onStep }: AgentContext) {
+  /** Wraps a tool body so every call is recorded, whatever its outcome. */
+  const recorded =
+    <Input>(tool: string, body: (input: Input) => Promise<string>) =>
+    async (input: Input): Promise<string> => {
+      const result = await body(input);
+      onStep?.({ tool, input, result });
+      return result;
+    };
+
   const payTool = betaZodTool({
     name: 'pay',
     description:
@@ -48,7 +59,7 @@ export function createTools({ name, client, wallet, childAddress }: AgentContext
       payeeName: z.string().min(3).describe('ENS name to pay, for example dataco.canopypay.eth'),
       amount: amountSchema,
     }),
-    run: async ({ payeeName, amount }) => {
+    run: recorded('pay', async ({ payeeName, amount }) => {
       try {
         const hash = await pay(client, wallet, {
           agentName: name,
@@ -66,7 +77,7 @@ export function createTools({ name, client, wallet, childAddress }: AgentContext
         if (refusal === null) throw error;
         return `Refused by the Guard (${refusal.name}): ${refusal.reason}`;
       }
-    },
+    }),
   });
 
   const swapTool = betaZodTool({
@@ -79,7 +90,7 @@ export function createTools({ name, client, wallet, childAddress }: AgentContext
       payeeName: z.string().min(3).describe('ENS name to pay'),
       amount: amountSchema,
     }),
-    run: async ({ payeeName, amount }) => {
+    run: recorded('pay_with_swap', async ({ payeeName, amount }) => {
       try {
         const swap = await payWithSwap(client, wallet, {
           agentName: name,
@@ -94,14 +105,14 @@ export function createTools({ name, client, wallet, childAddress }: AgentContext
         if (refusal === null) throw error;
         return `Refused by the Guard (${refusal.name}): ${refusal.reason}`;
       }
-    },
+    }),
   });
 
   const budgetTool = betaZodTool({
     name: 'check_budget',
     description: 'Read your own budget: limit, what is left this period, and your automatic limit.',
     inputSchema: z.object({}),
-    run: async () => {
+    run: recorded('check_budget', async () => {
       const [budget, block] = await Promise.all([readBudget(client, name), client.getBlock()]);
       return JSON.stringify({
         limit: usdc(budget.limit),
@@ -109,7 +120,7 @@ export function createTools({ name, client, wallet, childAddress }: AgentContext
         automaticLimit: usdc(budget.autoLimit),
         periodDays: Number(budget.period) / 86_400,
       });
-    },
+    }),
   });
 
   if (childAddress === undefined) return [payTool, budgetTool, swapTool];
@@ -127,7 +138,7 @@ export function createTools({ name, client, wallet, childAddress }: AgentContext
       weeklyLimit: amountSchema,
       automaticLimit: amountSchema,
     }),
-    run: async ({ label, weeklyLimit, automaticLimit }) => {
+    run: recorded('spawn_agent', async ({ label, weeklyLimit, automaticLimit }) => {
       try {
         const spawned = await spawnChild(client, wallet, {
           parentName: name,
@@ -143,7 +154,7 @@ export function createTools({ name, client, wallet, childAddress }: AgentContext
         if (refusal === null) throw error;
         return `Refused by the Guard (${refusal.name}): ${refusal.reason}`;
       }
-    },
+    }),
   });
 
   return [payTool, budgetTool, swapTool, spawnTool];
