@@ -15,6 +15,7 @@ abstract contract Payees is EnsAuthority {
     uint64 public immutable PAYEE_COOLDOWN;
 
     mapping(bytes32 node => Payee) private _payees;
+    mapping(bytes32 node => SwapPreference) private _payeeTokens;
 
     constructor(uint64 payeeCooldown) {
         PAYEE_COOLDOWN = payeeCooldown;
@@ -64,6 +65,22 @@ abstract contract Payees is EnsAuthority {
         payee.pending = address(0);
         payee.pendingSince = 0;
         emit PayeeChangeAccepted(payeeNode, current);
+    }
+
+    /// @notice Records the token a payee wants to be paid in. A zero token clears it.
+    /// @dev Set by the owner, like the payee address, so an agent cannot choose the token.
+    function setPayeeToken(bytes calldata payeeName, address token, uint24 poolFee)
+        external
+        onlyOwner
+    {
+        bytes32 payeeNode = payeeName.namehash();
+        if (!_payees[payeeNode].allowed) revert PayeeNotAllowed(payeeNode);
+        _payeeTokens[payeeNode] = SwapPreference({token: token, poolFee: poolFee});
+        emit PayeeTokenSet(payeeNode, token, poolFee);
+    }
+
+    function payeeTokenOf(bytes32 node) public view returns (SwapPreference memory) {
+        return _payeeTokens[node];
     }
 
     function payeeOf(bytes32 node) external view returns (Payee memory) {
