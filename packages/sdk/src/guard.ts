@@ -1,4 +1,13 @@
-import type { Account, Chain, Hex, PublicClient, Transport, WalletClient } from 'viem';
+import {
+  type Account,
+  type Address,
+  type Chain,
+  type Hex,
+  parseAbi,
+  type PublicClient,
+  type Transport,
+  type WalletClient,
+} from 'viem';
 
 import { deployment } from './deployment.ts';
 import { guardAbi } from './generated/guard-abi.ts';
@@ -87,4 +96,51 @@ export async function allocate(
     ],
   });
   return wallet.writeContract(request);
+}
+
+/** Uniswap v3 QuoterV2 on Sepolia. */
+const QUOTER: Address = '0xEd1f6473345F45b75F8179591dd5bA1888cf2FB3';
+const quoterAbi = parseAbi([
+  'struct QuoteParams { address tokenIn; address tokenOut; uint256 amountIn; uint24 fee; uint160 sqrtPriceLimitX96; }',
+  'function quoteExactInputSingle(QuoteParams params) returns (uint256 amountOut, uint160 sqrtPriceX96After, uint32 initializedTicksCrossed, uint256 gasEstimate)',
+]);
+const BPS = 10_000n;
+
+/**
+ * Pays `payeeName` in the token it prefers by swapping on Uniswap. The minimum amount out is
+ * the current Uniswap quote less `slippageBps`; the swap reverts if the price moves further.
+ */
+export async function payWithSwap(
+  client: PublicClient,
+  wallet: SigningWallet,
+  args: { agentName: string; payeeName: string; amountIn: bigint; slippageBps: bigint },
+): Promise<{ hash: Hex; tokenOut: Address; minOut: bigint }> {
+  const preference = await client.readContract({
+    ...guard,
+    functionName: 'payeeTokenOf',
+    args: [nodeOf(args.payeeName)],
+  });
+  const { result } = await client.simulateContract({
+    address: QUOTER,
+    abi: quoterAbi,
+    functionName: 'quoteExactInputSingle',
+    args: [
+      {
+        tokenIn: deployment.token,
+        tokenOut: preference.token,
+        amountIn: args.amountIn,
+        fee: preference.poolFee,
+        sqrtPriceLimitX96: 0n,
+      },
+    ],
+  });
+  const minOut = (result[0] * (BPS - args.slippageBps)) / BPS;
+
+  const { request } = await client.simulateContract({
+    ...guard,
+    account: wallet.account,
+    functionName: 'payWithSwap',
+    args: [dnsEncode(args.agentName), dnsEncode(args.payeeName), args.amountIn, minOut],
+  });
+  return { hash: await wallet.writeContract(request), tokenOut: preference.token, minOut };
 }
