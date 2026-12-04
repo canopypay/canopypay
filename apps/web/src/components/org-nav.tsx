@@ -33,13 +33,13 @@ function Badge({ value }: Readonly<{ value: number | true }>) {
   );
 }
 
-/** The features of one organisation. A column on wide screens, a scrolling row on narrow ones. */
+/** The features of one organisation, as a row of tabs that scrolls on narrow screens. */
 export function OrgNav({ guard, badges }: Readonly<{ guard: string; badges: Badges }>) {
   const pathname = usePathname();
   const base = `/g/${guard}`;
 
   return (
-    <ul className="flex gap-1 overflow-x-auto lg:flex-col">
+    <ul className="flex gap-6 overflow-x-auto">
       {SECTIONS.map(({ path, label }) => {
         const href = `${base}${path}`;
         const isCurrent = pathname === href;
@@ -49,8 +49,10 @@ export function OrgNav({ guard, badges }: Readonly<{ guard: string; badges: Badg
             <Link
               href={href}
               aria-current={isCurrent ? 'page' : undefined}
-              className={`flex items-center justify-between gap-3 rounded-sm px-3 py-2 whitespace-nowrap ${
-                isCurrent ? 'bg-white font-medium text-accent' : 'text-soft hover:text-ink'
+              className={`flex items-center gap-2 border-b-2 py-3 whitespace-nowrap ${
+                isCurrent
+                  ? 'border-accent text-accent'
+                  : 'border-transparent text-soft hover:text-ink'
               }`}
             >
               {label}
