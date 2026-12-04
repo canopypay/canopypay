@@ -6,10 +6,12 @@ export { guardAbi } from './generated/guard-abi.ts';
 export {
   allocate,
   type Budget,
+  decideProposal,
   pay,
   payWithSwap,
   type Proposal,
   readBudget,
+  readPendingProposals,
   readProposal,
   remaining,
   type SigningWallet,
