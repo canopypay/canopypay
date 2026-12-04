@@ -1,4 +1,0 @@
-# Formatter settings for editors that run `forge fmt` from the repository root.
-# The Foundry project itself lives in packages/contracts; keep [fmt] the same in both files.
-[fmt]
-line_length = 100
