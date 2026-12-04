@@ -2,6 +2,7 @@ import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
 import {
   guardAbi,
   pay,
+  payWithSwap,
   readBudget,
   refusalFromError,
   remaining,
@@ -14,6 +15,8 @@ import { z } from 'zod';
 
 import { amountSchema, toBaseUnits } from './amount.ts';
 
+/** Price movement tolerated between the quote and the swap: 1%. */
+const SLIPPAGE_BPS = 100n;
 const WEEK_SECONDS = 604_800n;
 
 function usdc(value: bigint): string {
@@ -66,6 +69,34 @@ export function createTools({ name, client, wallet, childAddress }: AgentContext
     },
   });
 
+  const swapTool = betaZodTool({
+    name: 'pay_with_swap',
+    description:
+      'Pay an ENS name that wants a different token than the treasury holds. The Guard swaps ' +
+      'USDC on Uniswap and the payee receives its preferred token. Your budget is charged the ' +
+      'USDC amount. Only for amounts within your automatic limit.',
+    inputSchema: z.object({
+      payeeName: z.string().min(3).describe('ENS name to pay'),
+      amount: amountSchema,
+    }),
+    run: async ({ payeeName, amount }) => {
+      try {
+        const swap = await payWithSwap(client, wallet, {
+          agentName: name,
+          payeeName,
+          amountIn: toBaseUnits(amount),
+          slippageBps: SLIPPAGE_BPS,
+        });
+        await client.waitForTransactionReceipt({ hash: swap.hash, confirmations: 2 });
+        return `Paid with a swap. The payee received at least ${swap.minOut} base units of token ${swap.tokenOut}. Transaction ${swap.hash}`;
+      } catch (error) {
+        const refusal = refusalFromError(error);
+        if (refusal === null) throw error;
+        return `Refused by the Guard (${refusal.name}): ${refusal.reason}`;
+      }
+    },
+  });
+
   const budgetTool = betaZodTool({
     name: 'check_budget',
     description: 'Read your own budget: limit, what is left this period, and your automatic limit.',
@@ -81,7 +112,7 @@ export function createTools({ name, client, wallet, childAddress }: AgentContext
     },
   });
 
-  if (childAddress === undefined) return [payTool, budgetTool];
+  if (childAddress === undefined) return [payTool, budgetTool, swapTool];
 
   const spawnTool = betaZodTool({
     name: 'spawn_agent',
@@ -115,5 +146,5 @@ export function createTools({ name, client, wallet, childAddress }: AgentContext
     },
   });
 
-  return [payTool, budgetTool, spawnTool];
+  return [payTool, budgetTool, swapTool, spawnTool];
 }
