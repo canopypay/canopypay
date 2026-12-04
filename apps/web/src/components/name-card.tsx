@@ -50,14 +50,14 @@ export function NameCard({ tone, kicker, title, bubble, children }: Readonly<Nam
   const pill = { background: 'rgb(255 255 255 / 0.6)', color: ink };
   return (
     <article
-      className="flex h-full flex-col rounded-3xl p-6 text-[#16202a] shadow-lg"
+      className="flex h-full flex-col rounded-md p-6 text-[#16202a]"
       style={{ background: tint }}
     >
       <div className="flex items-start justify-between gap-4">
         <p className="rounded-full px-3 py-1 text-sm font-medium" style={pill}>
           {kicker}
         </p>
-        <div className="rounded-2xl bg-white/70 p-2.5 shadow-sm">
+        <div className="rounded-md bg-white/70 p-2.5 shadow-sm">
           <Identicon seed={bubble} ink={ink} />
         </div>
       </div>
@@ -66,8 +66,8 @@ export function NameCard({ tone, kicker, title, bubble, children }: Readonly<Nam
         {title}
       </h3>
       <p
-        className="mt-3 max-w-full self-start rounded-2xl px-3 py-1 text-sm font-medium [overflow-wrap:anywhere]"
-        style={pill}
+        className="mt-3 max-w-full self-start rounded-sm px-2.5 py-1 font-mono text-sm font-semibold [overflow-wrap:anywhere] text-white"
+        style={{ background: ink }}
       >
         {bubble}
       </p>

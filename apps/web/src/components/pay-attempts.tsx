@@ -36,7 +36,7 @@ export async function PayAttempts({
             </span>
             <span>
               <span
-                className="rounded-md px-2.5 py-1 font-mono text-xs font-semibold tracking-wider uppercase"
+                className="rounded-sm px-2.5 py-1 font-mono text-xs font-semibold tracking-wider uppercase"
                 style={{ background: tone.tint, color: tone.ink }}
               >
                 {attempt.outcome === 'awaiting approval' ? 'waiting' : attempt.outcome}

@@ -17,7 +17,7 @@ const RECENT = 5;
 
 function Tile({ label, value, unit }: Readonly<{ label: string; value: string; unit?: string }>) {
   return (
-    <div className="rounded-2xl border border-line bg-white/5 p-5">
+    <div className="rounded-md border border-line bg-white p-5">
       <p className="text-sm text-soft">{label}</p>
       <p className="mt-2 font-serif text-4xl leading-none tabular-nums">
         {value}
@@ -69,8 +69,8 @@ async function Overview({ params }: Readonly<OrgProps>) {
               <li key={step.label}>
                 <Link
                   href={step.href}
-                  className={`block rounded-2xl border p-5 ${
-                    step === next ? 'border-accent bg-white/10' : 'border-line bg-white/5'
+                  className={`block rounded-md border p-5 ${
+                    step === next ? 'border-accent bg-white' : 'border-line bg-white'
                   }`}
                 >
                   <span className="text-sm text-soft">

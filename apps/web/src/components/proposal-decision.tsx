@@ -44,7 +44,7 @@ export function ProposalDecision({ id, guard }: Readonly<{ id: string; guard: Ad
           type="button"
           disabled={pending !== null}
           onClick={() => void onDecide('approve')}
-          className="rounded-md bg-[#16202a] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="rounded-sm bg-[#16202a] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
         >
           {pending === 'approve' ? 'Approving…' : 'Approve'}
         </button>
@@ -52,7 +52,7 @@ export function ProposalDecision({ id, guard }: Readonly<{ id: string; guard: Ad
           type="button"
           disabled={pending !== null}
           onClick={() => void onDecide('reject')}
-          className="rounded-md border border-[#16202a]/40 px-4 py-2 text-sm font-medium disabled:opacity-50"
+          className="rounded-sm border border-[#16202a]/40 px-4 py-2 text-sm font-medium disabled:opacity-50"
         >
           {pending === 'reject' ? 'Rejecting…' : 'Reject'}
         </button>
