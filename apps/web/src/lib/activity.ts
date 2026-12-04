@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { decodeRefusal, deployment, dnsDecode, guardAbi } from '@canopypay/sdk';
+import { decodeRefusal, type Deployment, dnsDecode, guardAbi } from '@canopypay/sdk';
 import { decodeFunctionData, type Hex, isHex } from 'viem';
 
 import { client, EXPLORER_URL } from './chain';
@@ -51,9 +51,9 @@ function parseTransaction(row: unknown): ExplorerTransaction | null {
  * transactions sent to the Guard.
  * ponytail: first explorer page only (50 rows), follow next_page_params if history grows.
  */
-async function fetchGuardTransactions(): Promise<ExplorerTransaction[]> {
+async function fetchGuardTransactions(target: Deployment): Promise<ExplorerTransaction[]> {
   const response = await fetch(
-    `${EXPLORER_URL}/api/v2/addresses/${deployment.guard}/transactions?filter=to`,
+    `${EXPLORER_URL}/api/v2/addresses/${target.guard}/transactions?filter=to`,
   );
   if (!response.ok) throw new Error(`Explorer responded with ${response.status}`);
 
@@ -98,14 +98,14 @@ function toAttempt(tx: ExplorerTransaction, paidHashes: Set<Hex>): PayAttempt | 
 }
 
 /** Every payment attempt against the Guard, newest first. */
-export async function readPayAttempts(): Promise<PayAttempt[]> {
+export async function readPayAttempts(target: Deployment): Promise<PayAttempt[]> {
   const events = {
-    address: deployment.guard,
+    address: target.guard,
     abi: guardAbi,
-    fromBlock: deployment.guardDeployBlock,
+    fromBlock: target.guardDeployBlock,
   };
   const [transactions, paidLogs, swapLogs] = await Promise.all([
-    fetchGuardTransactions(),
+    fetchGuardTransactions(target),
     client.getContractEvents({ ...events, eventName: 'Paid' }),
     client.getContractEvents({ ...events, eventName: 'PaidWithSwap' }),
   ]);

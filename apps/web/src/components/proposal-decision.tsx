@@ -1,43 +1,30 @@
 'use client';
 
-import { decideProposal, refusalFromError } from '@canopypay/sdk';
+import { decideProposal, loadDeployment } from '@canopypay/sdk';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { createPublicClient, createWalletClient, custom, type EIP1193Provider } from 'viem';
-import { sepolia } from 'viem/chains';
+import type { Address } from 'viem';
+
+import { connectWallet, explain } from '@/lib/wallet';
 
 type Decision = 'approve' | 'reject';
 
-function injectedProvider(): EIP1193Provider | null {
-  return (globalThis as { ethereum?: EIP1193Provider }).ethereum ?? null;
-}
-
 /** Sends the decision from the visitor's own wallet. The Guard refuses any other controller. */
-async function decide(id: bigint, decision: Decision): Promise<string> {
-  const provider = injectedProvider();
-  if (provider === null) return 'No browser wallet was found.';
-
-  const transport = custom(provider);
-  const connecting = createWalletClient({ chain: sepolia, transport });
+async function decide(guard: Address, id: bigint, decision: Decision): Promise<string> {
   try {
-    const [account] = await connecting.requestAddresses();
-    if (account === undefined) return 'The wallet returned no account.';
-    await connecting.switchChain({ id: sepolia.id });
+    const { client, wallet } = await connectWallet();
+    const target = await loadDeployment(client, guard);
+    if (target === null) return 'This is not a Canopy Guard.';
 
-    const client = createPublicClient({ chain: sepolia, transport });
-    const wallet = createWalletClient({ account, chain: sepolia, transport });
-    const hash = await decideProposal(client, wallet, id, decision);
+    const hash = await decideProposal(client, wallet, id, decision, target);
     await client.waitForTransactionReceipt({ hash, confirmations: 2 });
     return decision === 'approve' ? 'Approved and paid.' : 'Rejected.';
   } catch (error) {
-    const refusal = refusalFromError(error);
-    return refusal === null
-      ? 'The wallet did not send the transaction.'
-      : `Refused: ${refusal.name}. ${refusal.reason}`;
+    return explain(error);
   }
 }
 
-export function ProposalDecision({ id }: Readonly<{ id: string }>) {
+export function ProposalDecision({ id, guard }: Readonly<{ id: string; guard: Address }>) {
   const router = useRouter();
   const [pending, setPending] = useState<Decision | null>(null);
   const [message, setMessage] = useState('');
@@ -45,7 +32,7 @@ export function ProposalDecision({ id }: Readonly<{ id: string }>) {
   async function onDecide(decision: Decision) {
     setPending(decision);
     setMessage('Confirm in your wallet, then wait for two confirmations.');
-    setMessage(await decide(BigInt(id), decision));
+    setMessage(await decide(guard, BigInt(id), decision));
     setPending(null);
     router.refresh();
   }
