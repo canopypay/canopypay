@@ -39,6 +39,7 @@ PASS  research.ops.canopypay.eth cannot spend more than ops.canopypay.eth allows
 | `ops` pays `vitalik.eth` 1 USDC                       | Refused: the payee name is not on the allow list                |
 | `ops` pays 900 USDC                                   | Refused: over budget                                            |
 | `ops` pays 150 USDC, above its automatic limit of 100 | Stored as a proposal for the controller of the name above       |
+| `ops` pays `dataco` 12 USDC with a swap               | `dataco` receives 0.00388 WETH; `ops` is charged 12 USDC        |
 | `ops` spawns `research.ops.canopypay.eth` with 50     | A new name with a budget carved from the budget of `ops`        |
 | `ops` tries to give a helper 9,000                    | Refused: a child cannot be given a larger limit than its parent |
 | `research` pays 5 USDC                                | Paid. Charged at three levels: research, ops and the root       |
@@ -56,11 +57,22 @@ ENS is the chain of authority, not a label on top of one.
 - **Revocation.** Unregister a name and its branch stops resolving. Clear its address and the Guard's walk up the tree cuts the branch off.
 - **Discovery.** The root name carries a `guard` text record with the address of its Guard.
 
+## How Uniswap is used
+
+A payee can ask to be paid in a different token than the treasury holds. The Guard then swaps on Uniswap v3 and the payee receives its token in the same transaction, while the agent's budget is charged in the treasury token at every level.
+
+- `payWithSwap`: [`packages/contracts/src/Guard.sol`](packages/contracts/src/Guard.sol#L87), with the call to SwapRouter02 `exactInputSingle` at [line 107](packages/contracts/src/Guard.sol#L107)
+- The payee's token and pool fee tier are pinned by the owner: `setPayeeToken` in [`packages/contracts/src/guard/Payees.sol`](packages/contracts/src/guard/Payees.sol#L72). An agent cannot choose the token
+- A minimum amount out protects the price; when the swap returns less, the call reverts and nothing is charged
+- Fork tests against the live router, position manager and WETH: [`packages/contracts/test/integration/PayWithSwap.t.sol`](packages/contracts/test/integration/PayWithSwap.t.sol)
+- On Sepolia `dataco.canopypay.eth` prefers WETH. The first swap payment, 12 USDC for 0.00388 WETH, is recorded as `paidWithSwap` in the deployment file
+- Notes for the Uniswap team: [`FEEDBACK.md`](FEEDBACK.md)
+
 ## Live deployment (Sepolia)
 
 | What      | Where                                                  |
 | --------- | ------------------------------------------------------ |
-| Guard     | `0xA0FcC55310AFBDC6b1C024406DD22B16150B158c`           |
+| Guard     | `0xE8B23FD668180B46B37b2501d89E0B78f4153055`           |
 | Root name | `canopypay.eth`                                        |
 | Agents    | `ops.canopypay.eth`, `research.ops.canopypay.eth`      |
 | Payee     | `dataco.canopypay.eth`                                 |
@@ -68,15 +80,16 @@ ENS is the chain of authority, not a label on top of one.
 
 ## What is real and what is not
 
-| Part                                 | State                                                      |
-| ------------------------------------ | ---------------------------------------------------------- |
-| Guard contract                       | Deployed, 48 tests including fork tests against live ENSv2 |
-| Names, budgets, payments, refusals   | Real transactions on Sepolia                               |
-| Agent tools (pay, budget, spawn)     | Run on Sepolia with the agents' own keys                   |
-| Agent reasoning with Claude          | Written, not yet run end to end                            |
-| Dashboard                            | Reads the live chain; not yet deployed to a public address |
-| Approving proposals from the browser | Not built yet; approval works on the contract              |
-| Money                                | Test USDC with open minting. No real funds anywhere        |
+| Part                                 | State                                                          |
+| ------------------------------------ | -------------------------------------------------------------- |
+| Guard contract                       | Deployed, 54 tests, with fork tests on live ENSv2 and Uniswap  |
+| Names, budgets, payments, refusals   | Real transactions on Sepolia                                   |
+| Agent tools (pay, budget, spawn)     | Run on Sepolia with the agents' own keys                       |
+| Agent reasoning with Claude          | Written, not yet run end to end                                |
+| Dashboard                            | Reads the live chain; not yet deployed to a public address     |
+| Approving proposals from the browser | Not built yet; approval works on the contract                  |
+| Swap payments through Uniswap v3     | Real swap on Sepolia through a test pool we created and seeded |
+| Money                                | Test USDC with open minting. No real funds anywhere            |
 
 What the Guard does not stop: an agent wasting its budget on an allowed payee, an owner who allows a bad payee, or a compromised owner key. It limits how much can go wrong and to whom money can go; it does not judge whether a purchase was wise.
 
