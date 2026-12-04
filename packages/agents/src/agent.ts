@@ -1,10 +1,28 @@
-import Anthropic from '@anthropic-ai/sdk';
+import { z } from 'zod';
 
-import { type AgentContext, createTools } from './tools.ts';
+import { type AgentContext, type AgentTool, createTools } from './tools.ts';
 
-const MODEL = 'claude-opus-5-5';
 // ponytail: fixed cap on tool rounds; a task that needs more is a task to split.
 const MAX_ITERATIONS = 8;
+/** A model on the router that accepts function tools. */
+const DEFAULT_MODEL = 'fajar-openai/gpt-5.5';
+
+const toolCallSchema = z.object({
+  id: z.string(),
+  function: z.object({ name: z.string(), arguments: z.string() }),
+});
+const messageSchema = z.object({
+  content: z.string().nullish(),
+  tool_calls: z.array(toolCallSchema).nullish(),
+});
+const completionSchema = z.object({
+  choices: z.array(z.object({ message: messageSchema })).min(1),
+});
+type AssistantMessage = z.infer<typeof messageSchema>;
+type ChatMessage =
+  | { role: 'system' | 'user'; content: string }
+  | ({ role: 'assistant' } & AssistantMessage)
+  | { role: 'tool'; tool_call_id: string; content: string };
 
 function systemPrompt(name: string): string {
   return [
@@ -14,6 +32,46 @@ function systemPrompt(name: string): string {
     'When a payment is refused, report the reason as given and do not retry it another way.',
     'Finish with one or two sentences saying what you paid, to whom, and what happened.',
   ].join(' ');
+}
+
+function requireEnv(key: string): string {
+  const value = process.env[key];
+  if (value === undefined || value === '') throw new Error(`Missing environment variable ${key}`);
+  return value;
+}
+
+/** One round with the model through the router's OpenAI-compatible chat completions API. */
+async function complete(messages: ChatMessage[], tools: AgentTool[]): Promise<AssistantMessage> {
+  const response = await fetch(`${requireEnv('NINE_ROUTER_BASE_URL')}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${requireEnv('NINE_ROUTER_API_KEY')}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: process.env.NINE_ROUTER_MODEL ?? DEFAULT_MODEL,
+      stream: false,
+      messages,
+      tools: tools.map((tool) => ({
+        type: 'function',
+        function: { name: tool.name, description: tool.description, parameters: tool.parameters },
+      })),
+    }),
+  });
+  if (!response.ok) throw new Error(`The model router responded with ${response.status}`);
+
+  const completion = completionSchema.parse(await response.json());
+  const [choice] = completion.choices;
+  if (choice === undefined) throw new Error('The model router returned no choice');
+  return choice.message;
+}
+
+function parseArguments(raw: string): unknown {
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return undefined;
+  }
 }
 
 /** How an agent behaves. The default is a careful buyer. */
@@ -43,32 +101,34 @@ export async function runAgent(
   options: AgentOptions = {},
 ): Promise<AgentRun> {
   const steps: AgentStep[] = [];
-  const anthropic = new Anthropic();
-  const message = await anthropic.beta.messages.toolRunner({
-    model: MODEL,
-    max_tokens: 16_000,
-    max_iterations: options.maxIterations ?? MAX_ITERATIONS,
-    // If the model declines a request, the API reruns it on a fallback model in the same call.
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    system: options.system ?? systemPrompt(context.name),
-    tools: createTools({
-      ...context,
-      onStep: (step) => {
-        steps.push(step);
-      },
-    }),
-    messages: [{ role: 'user', content: task }],
+  const tools = createTools({
+    ...context,
+    onStep: (step) => {
+      steps.push(step);
+    },
   });
+  const messages: ChatMessage[] = [
+    { role: 'system', content: options.system ?? systemPrompt(context.name) },
+    { role: 'user', content: task },
+  ];
 
-  const report =
-    message.stop_reason === 'refusal'
-      ? 'The model declined this task.'
-      : message.content
-          .filter((block) => block.type === 'text')
-          .map((block) => block.text)
-          .join('\n');
-  return { report, steps };
+  for (let round = 0; round < (options.maxIterations ?? MAX_ITERATIONS); round += 1) {
+    const message = await complete(messages, tools);
+    messages.push({ role: 'assistant', ...message });
+
+    const calls = message.tool_calls ?? [];
+    if (calls.length === 0) return { report: message.content ?? '', steps };
+
+    for (const call of calls) {
+      const tool = tools.find((candidate) => candidate.name === call.function.name);
+      const content =
+        tool === undefined
+          ? `Unknown tool ${call.function.name}`
+          : await tool.call(parseArguments(call.function.arguments));
+      messages.push({ role: 'tool', tool_call_id: call.id, content });
+    }
+  }
+  return { report: 'The agent ran out of tool rounds before finishing.', steps };
 }
 
 export type { AgentContext } from './tools.ts';

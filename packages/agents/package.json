@@ -10,7 +10,6 @@
     "agent": "node --env-file=.env src/cli.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
     "@canopypay/sdk": "workspace:*",
     "viem": "^2.58.8",
     "zod": "^4.6.7"

@@ -83,16 +83,16 @@ A payee can ask to be paid in a different token than the treasury holds. The Gua
 
 ## What is real and what is not
 
-| Part                                 | State                                                          |
-| ------------------------------------ | -------------------------------------------------------------- |
-| Guard contract                       | Deployed, 54 tests, with fork tests on live ENSv2 and Uniswap  |
-| Names, budgets, payments, refusals   | Real transactions on Sepolia                                   |
-| Agent tools (pay, budget, spawn)     | Run on Sepolia with the agents' own keys                       |
-| Agent reasoning with Claude          | Written, not yet run end to end                                |
-| Dashboard                            | Reads the live chain; not yet deployed to a public address     |
-| Approving proposals from the browser | Not built yet; approval works on the contract                  |
-| Swap payments through Uniswap v3     | Real swap on Sepolia through a test pool we created and seeded |
-| Money                                | Test USDC with open minting. No real funds anywhere            |
+| Part                                  | State                                                             |
+| ------------------------------------- | ----------------------------------------------------------------- |
+| Guard contract                        | Deployed, 54 tests, with fork tests on live ENSv2 and Uniswap     |
+| Names, budgets, payments, refusals    | Real transactions on Sepolia                                      |
+| Agent tools (pay, budget, spawn)      | Run on Sepolia with the agents' own keys                          |
+| Agent reasoning with a language model | Run end to end on Sepolia: one paid, one refused in a single task |
+| Dashboard                             | Reads the live chain; not yet deployed to a public address        |
+| Approving proposals from the browser  | Not built yet; approval works on the contract                     |
+| Swap payments through Uniswap v3      | Real swap on Sepolia through a test pool we created and seeded    |
+| Money                                 | Test USDC with open minting. No real funds anywhere               |
 
 What the Guard does not stop: an agent wasting its budget on an allowed payee, an owner who allows a bad payee, or a compromised owner key. It limits how much can go wrong and to whom money can go; it does not judge whether a purchase was wise.
 
@@ -102,7 +102,7 @@ What the Guard does not stop: an agent wasting its budget on an allowed payee, a
 apps/web             Dashboard (Next.js 16): the fleet and every payment attempt
 packages/contracts   Guard and its modules (Foundry), deployment script, fork tests
 packages/sdk         TypeScript: read the fleet, pay, spawn, decode refusals, verify
-packages/agents      Agents on the Claude API with pay, budget and spawn tools
+packages/agents      Agents with pay, swap, budget and spawn tools, on an OpenAI-compatible model router
 packages/config      Shared ESLint, Prettier and TypeScript configuration
 SPEC.md              The specification the project was built from
 ```
@@ -130,7 +130,7 @@ An agent, from `packages/agents`: copy `.env.example` to `.env`, fill it in, the
 
 This project was built during the hackathon with AI assistance. Claude (Anthropic), through Claude Code, wrote most of the code and documentation under the direction and review of the team, working from [`SPEC.md`](SPEC.md). Commits made with its help carry a `Co-Authored-By` line.
 
-Third-party code: OpenZeppelin Contracts, forge-std, viem, Next.js and the Anthropic SDK. The Guard talks to the ENSv2 contracts deployed on Sepolia by ENS Labs; none of their code is copied here.
+Third-party code: OpenZeppelin Contracts, forge-std, viem, Next.js and Zod. The Guard talks to the ENSv2 contracts deployed on Sepolia by ENS Labs; none of their code is copied here.
 
 ## License
 
