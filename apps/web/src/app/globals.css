@@ -57,79 +57,35 @@ button.bg-accent:hover:not(:disabled) {
   outline-offset: 3px;
 }
 
-/* A top down tree: each list is a row of siblings, joined to their parent by lines. */
-.org-tree,
-.org-tree ul {
-  display: flex;
-  justify-content: center;
-  position: relative;
-  width: max-content;
-  min-width: 100%;
+/* The name tree: a name on the left, each name it funds hanging off an elbow to the right. */
+.name-tree ul {
+  padding-left: 3rem;
 }
 
-.org-tree ul {
-  padding-top: 1.5rem;
-}
-
-.org-tree li {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  padding: 1.5rem 0.75rem 0;
+.name-tree ul > li {
+  padding-top: 0.75rem;
   position: relative;
 }
 
-.org-tree > li {
-  padding-top: 0;
-}
-
-/* The stem down from a parent. */
-.org-tree ul::before {
+/* The elbow: down the rail, then across into the card. */
+.name-tree ul > li::before {
+  border-bottom: 1px solid var(--color-line-strong);
+  border-bottom-left-radius: 0.625rem;
   border-left: 1px solid var(--color-line-strong);
   content: '';
-  height: 1.5rem;
-  left: 50%;
+  height: 3.5rem;
+  left: -1.75rem;
   position: absolute;
   top: 0;
+  width: 1.75rem;
 }
 
-/* The bar across siblings, drawn as two halves above each child. */
-.org-tree ul > li::before,
-.org-tree ul > li::after {
-  border-top: 1px solid var(--color-line-strong);
+/* The rail carries on past every child but the last. */
+.name-tree ul > li:not(:last-child)::after {
+  border-left: 1px solid var(--color-line-strong);
+  bottom: 0;
   content: '';
-  height: 1.5rem;
+  left: -1.75rem;
   position: absolute;
   top: 0;
-  width: 50%;
-}
-
-.org-tree ul > li::before {
-  right: 50%;
-}
-
-.org-tree ul > li::after {
-  border-left: 1px solid var(--color-line-strong);
-  left: 50%;
-}
-
-.org-tree ul > li:first-child::before,
-.org-tree ul > li:last-child::after {
-  border-top: 0;
-}
-
-.org-tree ul > li:last-child::before {
-  border-right: 1px solid var(--color-line-strong);
-}
-
-.org-tree ul > li:last-child::after {
-  border-left: 0;
-}
-
-.org-tree ul > li:only-child::before {
-  border-right: 0;
-}
-
-.org-tree ul > li:only-child::after {
-  border-left: 1px solid var(--color-line-strong);
 }

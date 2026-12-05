@@ -60,7 +60,7 @@ async function Member({ member }: Readonly<{ member: FleetMember }>) {
   );
 }
 
-/** A name with, on the row below it, the names it gave budgets to. Lines come from `.org-tree`. */
+/** A name with, indented under it, the names it gave budgets to. Lines come from `.name-tree`. */
 function Branch({ member, childrenOf }: Readonly<{ member: FleetMember; childrenOf: ChildrenOf }>) {
   const children = childrenOf.get(member.name) ?? [];
   return (
@@ -89,7 +89,7 @@ export async function FleetTree({ guard }: Readonly<{ guard: Address }>) {
 
   return (
     <div className="tree-canvas overflow-x-auto rounded-3xl border border-line px-6 py-8">
-      <ul className="org-tree">
+      <ul className="name-tree">
         <Branch member={root} childrenOf={childrenOf} />
       </ul>
     </div>
