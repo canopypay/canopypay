@@ -6,18 +6,28 @@ import { type Badges, OrgNav } from '@/components/org-nav';
 import { orgOf, type OrgProps } from '@/lib/org';
 import { getFleet, getPayAttempts, getPayees, getPendingProposals } from '@/lib/queries';
 
+/** Null when the explorer fails: it only decides a dot, so it must not take the tabs down. */
+async function attemptCount(guard: Address): Promise<number | null> {
+  try {
+    const attempts = await getPayAttempts(guard);
+    return attempts.length;
+  } catch {
+    return null;
+  }
+}
+
 /** Red marks in the sidebar: proposals to decide, and the next step of a new organisation. */
 async function badgesOf(guard: Address): Promise<Badges> {
   const [fleet, payees, attempts, proposals] = await Promise.all([
     getFleet(guard),
     getPayees(guard),
-    getPayAttempts(guard),
+    attemptCount(guard),
     getPendingProposals(guard),
   ]);
   const badges: Badges = { Approvals: proposals.length };
   if (fleet.length < 2) badges.Agents = true;
   else if (payees.length === 0) badges.Payees = true;
-  else if (attempts.length === 0) badges.Payments = true;
+  else if (attempts === 0) badges.Payments = true;
   return badges;
 }
 

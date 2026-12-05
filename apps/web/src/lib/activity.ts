@@ -85,11 +85,18 @@ function toAttempt(tx: ExplorerTransaction, paidHashes: Set<Hex>): PayAttempt | 
   let outcome: PayAttempt['outcome'] = 'refused';
   if (tx.ok) outcome = paidHashes.has(tx.hash) ? 'paid' : 'awaiting approval';
 
+  // Anyone can send the Guard malformed name bytes; such a call is skipped, not shown.
+  let names;
+  try {
+    names = { agentName: dnsDecode(agentName), payeeName: dnsDecode(payeeName) };
+  } catch {
+    return null;
+  }
+
   return {
     hash: tx.hash,
     block: tx.block,
-    agentName: dnsDecode(agentName),
-    payeeName: dnsDecode(payeeName),
+    ...names,
     amount,
     isSwap: call.functionName === 'payWithSwap',
     outcome,
