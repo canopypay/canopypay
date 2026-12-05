@@ -1,26 +1,12 @@
 import { Suspense } from 'react';
 
-import { ActionForm } from '@/components/action-form';
 import { FleetTree } from '@/components/fleet-tree';
 import { Loading, PageHead } from '@/components/page-head';
 import { orgOf, type OrgProps } from '@/lib/org';
-import { getOwner } from '@/lib/queries';
 
 async function Agents({ params }: Readonly<OrgProps>) {
-  const { guard, rootName } = await orgOf(params);
-  return (
-    <div className="grid gap-10">
-      <FleetTree guard={guard} />
-      <ActionForm
-        action="agent"
-        guard={guard}
-        rootName={rootName}
-        owner={await getOwner(guard)}
-        agents={[]}
-        payees={[]}
-      />
-    </div>
-  );
+  const { guard } = await orgOf(params);
+  return <FleetTree guard={guard} />;
 }
 
 export default function AgentsPage({ params }: Readonly<OrgProps>) {
