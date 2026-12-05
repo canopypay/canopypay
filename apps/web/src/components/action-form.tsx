@@ -39,8 +39,9 @@ const TITLES: Record<Action, string> = {
 interface ActionFormProps {
   action: Action;
   guard: Address;
-  /** Needed to name a new agent or payee. */
+  /** The name a new agent or payee goes under. */
   rootName?: string;
+  /** The wallet that may add names: the one `rootName` resolves to. */
   owner: Address;
   /** Names that can pay, with the address each resolves to. */
   agents: readonly { name: string; address: Address }[];
@@ -61,7 +62,6 @@ async function run(action: Action, form: FormData, props: ActionFormProps): Prom
 
   switch (action) {
     case 'agent': {
-      // ponytail: agents go directly under the root; deeper names are spawned by agents through the SDK.
       const { name } = await spawnChild(
         client,
         wallet,
@@ -195,9 +195,7 @@ export function ActionForm(props: Readonly<ActionFormProps>) {
       </div>
     );
   } else if ((action === 'agent' || action === 'payee') && !isAddressEqual(account, owner)) {
-    blocked = (
-      <p className="text-sm text-soft">Only the owner, {shortAddress(owner)}, can do this.</p>
-    );
+    blocked = <p className="text-sm text-soft">Only {shortAddress(owner)} can do this.</p>;
   } else if (action === 'pay' && mine.length === 0) {
     blocked = (
       <p className="text-sm text-soft">

@@ -5,6 +5,8 @@ import { EXPLORER_URL } from '@/lib/chain';
 import { formatAmount, shortAddress } from '@/lib/format';
 import { getFleet, getVerifiedAgentId } from '@/lib/queries';
 
+import { AddAgent } from './add-agent';
+
 type ChildrenOf = ReadonlyMap<string, FleetMember[]>;
 
 /** One name: what it spent of what its parent gave it, and who holds it. */
@@ -61,15 +63,24 @@ async function Member({ member }: Readonly<{ member: FleetMember }>) {
 }
 
 /** A name with, indented under it, the names it gave budgets to. Lines come from `.name-tree`. */
-function Branch({ member, childrenOf }: Readonly<{ member: FleetMember; childrenOf: ChildrenOf }>) {
+function Branch({
+  member,
+  guard,
+  childrenOf,
+}: Readonly<{ member: FleetMember; guard: Address; childrenOf: ChildrenOf }>) {
   const children = childrenOf.get(member.name) ?? [];
   return (
     <li>
-      <Member member={member} />
+      <div className="flex items-center gap-2">
+        <Member member={member} />
+        {member.address !== null && (
+          <AddAgent guard={guard} parentName={member.name} controller={member.address} />
+        )}
+      </div>
       {children.length > 0 && (
         <ul>
           {children.map((child) => (
-            <Branch key={child.node} member={child} childrenOf={childrenOf} />
+            <Branch key={child.node} member={child} guard={guard} childrenOf={childrenOf} />
           ))}
         </ul>
       )}
@@ -90,7 +101,7 @@ export async function FleetTree({ guard }: Readonly<{ guard: Address }>) {
   return (
     <div className="tree-canvas overflow-x-auto rounded-3xl border border-line px-6 py-8">
       <ul className="name-tree">
-        <Branch member={root} childrenOf={childrenOf} />
+        <Branch member={root} guard={guard} childrenOf={childrenOf} />
       </ul>
     </div>
   );
