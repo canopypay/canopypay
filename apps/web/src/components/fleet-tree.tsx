@@ -39,8 +39,8 @@ async function Member({ member }: Readonly<{ member: FleetMember }>) {
         role="progressbar"
         aria-label={`${formatAmount(spent)} of ${formatAmount(limit)} USDC spent`}
         aria-valuemin={0}
-        aria-valuemax={Number(limit)}
-        aria-valuenow={Number(spent)}
+        aria-valuemax={100}
+        aria-valuenow={percent}
       >
         <div className="h-full rounded-full bg-ink" style={{ width: `${percent}%` }} />
       </div>
@@ -73,7 +73,8 @@ function Branch({
     <li>
       <div className="flex items-center gap-2">
         <Member member={member} />
-        {member.address !== null && (
+        {/* ponytail: names made by the app get no subregistry, so only the root can add below itself. */}
+        {member.parent === null && member.address !== null && (
           <AddAgent guard={guard} parentName={member.name} controller={member.address} />
         )}
       </div>

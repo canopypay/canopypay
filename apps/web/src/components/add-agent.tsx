@@ -1,7 +1,10 @@
 'use client';
 
+import { useModal } from 'connectkit';
 import { useRef } from 'react';
 import type { Address } from 'viem';
+
+import { useWallet } from '@/lib/use-wallet';
 
 import { ActionForm } from './action-form';
 
@@ -16,11 +19,17 @@ interface AddAgentProps {
 /** A plus beside a name that opens the form for adding an agent below it. */
 export function AddAgent({ guard, parentName, controller }: Readonly<AddAgentProps>) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const account = useWallet();
+  const { setOpen } = useModal();
   return (
     <>
       <button
         type="button"
-        onClick={() => dialog.current?.showModal()}
+        // The wallet picker cannot show above a modal dialog, so it comes first.
+        onClick={() => {
+          if (account === null) setOpen(true);
+          else dialog.current?.showModal();
+        }}
         aria-label={`Add an agent under ${parentName}`}
         className="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-panel text-soft hover:border-line-strong hover:text-ink"
       >
@@ -28,6 +37,7 @@ export function AddAgent({ guard, parentName, controller }: Readonly<AddAgentPro
       </button>
       <dialog
         ref={dialog}
+        aria-label={`Add an agent under ${parentName}`}
         className="m-auto w-full max-w-sm bg-transparent text-ink backdrop:bg-black/70 backdrop:backdrop-blur-sm"
       >
         <div className="relative">
