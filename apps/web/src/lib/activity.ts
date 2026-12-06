@@ -1,7 +1,13 @@
 import 'server-only';
 
-import { decodeRefusal, type Deployment, dnsDecode, guardAbi } from '@canopypay/sdk';
-import { decodeFunctionData, type Hex, isHex } from 'viem';
+import { decodeRefusal, type Deployment, dnsDecode, guardAbi, nodeOf } from '@canopypay/sdk';
+import {
+  decodeFunctionData,
+  type Hex,
+  isHex,
+  parseEventLogs,
+  type ParseEventLogsReturnType,
+} from 'viem';
 
 import { client, EXPLORER_URL } from './chain';
 
@@ -71,7 +77,100 @@ async function withRevertData(tx: ExplorerTransaction): Promise<ExplorerTransact
   return response.ok ? (parseTransaction(await response.json()) ?? tx) : tx;
 }
 
-function toAttempt(tx: ExplorerTransaction, paidHashes: Set<Hex>): PayAttempt | null {
+/** What the Guard's own events say about payments, read once for the whole list. */
+interface Ledger {
+  /** Transactions that paid at once. */
+  paid: Map<
+    Hex,
+    { agentNode: Hex; payeeNode: Hex; amount: bigint; block: number; isSwap: boolean }
+  >;
+  /** Proposals by the transaction that made them. */
+  proposed: Map<Hex, { id: bigint; agentNode: Hex; payeeNode: Hex; amount: bigint; block: number }>;
+  /** How each decided proposal ended. */
+  decided: Map<bigint, 'paid' | 'refused'>;
+  /** The names behind the nodes that events carry. */
+  names: Map<Hex, string>;
+}
+
+function nameOf(encoded: Hex | undefined): string | null {
+  try {
+    return encoded === undefined ? null : dnsDecode(encoded);
+  } catch {
+    return null;
+  }
+}
+
+type GuardLog = ParseEventLogsReturnType<typeof guardAbi, undefined, true>[number];
+
+/** Writes what one event says into the ledger; `approvals` collects approving transactions. */
+function record(ledger: Ledger, approvals: Set<Hex>, log: GuardLog): void {
+  const block = Number(log.blockNumber);
+  switch (log.eventName) {
+    case 'Paid': {
+      const { agentNode, payeeNode, amount } = log.args;
+      ledger.paid.set(log.transactionHash, { agentNode, payeeNode, amount, block, isSwap: false });
+      return;
+    }
+    case 'PaidWithSwap': {
+      const { agentNode, payeeNode, amountIn } = log.args;
+      const row = { agentNode, payeeNode, amount: amountIn, block, isSwap: true };
+      ledger.paid.set(log.transactionHash, row);
+      return;
+    }
+    case 'Proposed': {
+      const { id, agentNode, payeeNode, amount } = log.args;
+      ledger.proposed.set(log.transactionHash, { id, agentNode, payeeNode, amount, block });
+      return;
+    }
+    case 'Approved': {
+      ledger.decided.set(log.args.id, 'paid');
+      approvals.add(log.transactionHash);
+      return;
+    }
+    case 'Rejected': {
+      ledger.decided.set(log.args.id, 'refused');
+      return;
+    }
+    case 'Allocated': {
+      const name = nameOf(log.args.childName);
+      if (name !== null) ledger.names.set(log.args.childNode, name);
+      return;
+    }
+    case 'PayeeAllowed': {
+      const name = nameOf(log.args.payeeName);
+      if (name !== null) ledger.names.set(log.args.payeeNode, name);
+      return;
+    }
+    default:
+  }
+}
+
+async function readLedger(target: Deployment): Promise<Ledger> {
+  const ledger: Ledger = {
+    paid: new Map(),
+    proposed: new Map(),
+    decided: new Map(),
+    names: new Map([[nodeOf(target.rootName), target.rootName]]),
+  };
+  const approvals = new Set<Hex>();
+  const raw = await client.getLogs({ address: target.guard, fromBlock: target.guardDeployBlock });
+  // Strict: a log that does not fit the ABI is left out instead of arriving half decoded.
+  const logs = parseEventLogs({ abi: guardAbi, logs: raw, strict: true });
+  for (const log of logs) record(ledger, approvals, log);
+  // An approval pays inside its own transaction; that payment belongs to the proposal's row.
+  for (const hash of approvals) ledger.paid.delete(hash);
+  return ledger;
+}
+
+const REJECTED = 'The name above rejected it.';
+
+/** How a proposal stands now: waiting, paid after approval, or rejected. */
+function proposalOutcome(ledger: Ledger, id: bigint): Pick<PayAttempt, 'outcome' | 'reason'> {
+  const outcome = ledger.decided.get(id) ?? 'awaiting approval';
+  return { outcome, reason: outcome === 'refused' ? REJECTED : null };
+}
+
+function toAttempt(tx: ExplorerTransaction, ledger: Ledger): PayAttempt | null {
   let call;
   try {
     call = decodeFunctionData({ abi: guardAbi, data: tx.input });
@@ -81,45 +180,66 @@ function toAttempt(tx: ExplorerTransaction, paidHashes: Set<Hex>): PayAttempt | 
   if (call.functionName !== 'pay' && call.functionName !== 'payWithSwap') return null;
 
   const [agentName, payeeName, amount] = call.args;
-  const refusal = tx.ok || tx.revertData === null ? null : decodeRefusal(tx.revertData);
-  let outcome: PayAttempt['outcome'] = 'refused';
-  if (tx.ok) outcome = paidHashes.has(tx.hash) ? 'paid' : 'awaiting approval';
-
   // Anyone can send the Guard malformed name bytes; such a call is skipped, not shown.
-  let names;
-  try {
-    names = { agentName: dnsDecode(agentName), payeeName: dnsDecode(payeeName) };
-  } catch {
-    return null;
-  }
+  const agent = nameOf(agentName);
+  const payee = nameOf(payeeName);
+  if (agent === null || payee === null) return null;
 
-  return {
+  const row = {
     hash: tx.hash,
     block: tx.block,
-    ...names,
+    agentName: agent,
+    payeeName: payee,
     amount,
     isSwap: call.functionName === 'payWithSwap',
-    outcome,
-    reason: tx.ok ? null : (refusal?.reason ?? 'The transaction reverted.'),
   };
+  if (!tx.ok) {
+    const refusal = tx.revertData === null ? null : decodeRefusal(tx.revertData);
+    return { ...row, outcome: 'refused', reason: refusal?.reason ?? 'The transaction reverted.' };
+  }
+  const proposal = ledger.proposed.get(tx.hash);
+  return proposal === undefined
+    ? { ...row, outcome: 'paid', reason: null }
+    : { ...row, ...proposalOutcome(ledger, proposal.id) };
 }
 
-/** Every payment attempt against the Guard, newest first. */
-export async function readPayAttempts(target: Deployment): Promise<PayAttempt[]> {
-  const events = {
-    address: target.guard,
-    abi: guardAbi,
-    fromBlock: target.guardDeployBlock,
-  };
-  const [transactions, paidLogs, swapLogs] = await Promise.all([
-    fetchGuardTransactions(target),
-    client.getContractEvents({ ...events, eventName: 'Paid' }),
-    client.getContractEvents({ ...events, eventName: 'PaidWithSwap' }),
-  ]);
-  const paidHashes = new Set([...paidLogs, ...swapLogs].map((log) => log.transactionHash));
+/** The list without the explorer: everything the events hold, which leaves out refusals. */
+function fromLedger(ledger: Ledger): PayAttempt[] {
+  const nameFor = (node: Hex): string => ledger.names.get(node) ?? `${node.slice(0, 10)}…`;
+  const paid = [...ledger.paid].map(([hash, row]) => ({
+    hash,
+    block: row.block,
+    agentName: nameFor(row.agentNode),
+    payeeName: nameFor(row.payeeNode),
+    amount: row.amount,
+    isSwap: row.isSwap,
+    outcome: 'paid' as const,
+    reason: null,
+  }));
+  const proposed = [...ledger.proposed].map(([hash, row]) => ({
+    hash,
+    block: row.block,
+    agentName: nameFor(row.agentNode),
+    payeeName: nameFor(row.payeeNode),
+    amount: row.amount,
+    isSwap: false,
+    ...proposalOutcome(ledger, row.id),
+  }));
+  return [...paid, ...proposed];
+}
 
-  return transactions
-    .map((tx) => toAttempt(tx, paidHashes))
-    .filter((attempt) => attempt !== null)
-    .toSorted((a, b) => b.block - a.block);
+/**
+ * Every payment attempt against the Guard, newest first. Refused attempts emit no events and
+ * come from the explorer; when it does not answer, the list still shows what the events hold.
+ */
+export async function readPayAttempts(target: Deployment): Promise<PayAttempt[]> {
+  const ledger = await readLedger(target);
+  let attempts: PayAttempt[];
+  try {
+    const transactions = await fetchGuardTransactions(target);
+    attempts = transactions.map((tx) => toAttempt(tx, ledger)).filter((row) => row !== null);
+  } catch {
+    attempts = fromLedger(ledger);
+  }
+  return attempts.toSorted((a, b) => b.block - a.block);
 }
