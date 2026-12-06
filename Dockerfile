@@ -14,11 +14,13 @@ COPY packages/config/package.json packages/config/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/sdk/package.json packages/sdk/
 # Only what the web app needs; the package store survives between builds.
+# Heavy steps run at low priority: when they starve the Docker client on a shared server, the
+# daemon's session health check fails and it cancels the build.
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
-  pnpm install --frozen-lockfile --store-dir /pnpm-store --filter "@canopypay/web..."
+  nice -n 19 pnpm install --frozen-lockfile --store-dir /pnpm-store --filter "@canopypay/web..."
 
 COPY . .
-RUN pnpm --filter @canopypay/web build && chown -R node:node apps/web/.next
+RUN nice -n 19 pnpm --filter @canopypay/web build && chown -R node:node apps/web/.next
 USER node
 WORKDIR /app/apps/web
 EXPOSE 3000
