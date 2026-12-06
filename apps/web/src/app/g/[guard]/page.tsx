@@ -1,117 +1,139 @@
 import Link from 'next/link';
-import { Suspense } from 'react';
+import { type ReactNode, Suspense } from 'react';
 
-import { Loading, PageHead } from '@/components/page-head';
-import { PayAttempts } from '@/components/pay-attempts';
-import { formatAmount } from '@/lib/format';
+import { ActionDialog } from '@/components/action-dialog';
+import { FleetTree } from '@/components/fleet-tree';
+import { Loading } from '@/components/loading';
+import { EXPLORER_URL } from '@/lib/chain';
+import { formatAmount, shortAddress } from '@/lib/format';
 import { orgOf, type OrgProps } from '@/lib/org';
-import {
-  getFleet,
-  getPayAttempts,
-  getPayees,
-  getPendingProposals,
-  getTreasury,
-} from '@/lib/queries';
+import { getFleet, getOwner, getPayees, getPendingProposals, getTreasury } from '@/lib/queries';
 
-const RECENT = 5;
-
-function Tile({ label, value, unit }: Readonly<{ label: string; value: string; unit?: string }>) {
+function Stat({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
   return (
-    <div className="rounded-2xl border border-line bg-panel p-5">
-      <p className="text-sm text-soft">{label}</p>
-      <p className="mt-2 text-4xl leading-none tabular-nums">
-        {value}
-        {unit !== undefined && <span className="font-sans text-sm text-soft"> {unit}</span>}
-      </p>
+    <div className="rounded-xl border border-line bg-panel px-4 py-3">
+      <p className="text-xs text-soft">{label}</p>
+      <div className="mt-1.5 flex items-center justify-between gap-3 text-2xl leading-none tabular-nums">
+        {children}
+      </div>
     </div>
   );
 }
 
-async function Overview({ params }: Readonly<OrgProps>) {
-  const { guard } = await orgOf(params);
-  const [fleet, payees, attempts, proposals, treasury] = await Promise.all([
+/** A column of the board, named for what the names in it may do. */
+function Column({
+  title,
+  action,
+  children,
+}: Readonly<{ title: string; action?: ReactNode; children: ReactNode }>) {
+  return (
+    <section>
+      <div className="mb-4 flex h-7 items-center gap-2">
+        <h2 className="text-xs font-medium tracking-wider text-soft uppercase">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+async function Board({ params }: Readonly<OrgProps>) {
+  const { guard, rootName } = await orgOf(params);
+  const [fleet, payees, proposals, treasury, owner] = await Promise.all([
     getFleet(guard),
     getPayees(guard),
-    getPayAttempts(guard),
     getPendingProposals(guard),
     getTreasury(guard),
+    getOwner(guard),
   ]);
   const root = fleet.find((member) => member.parent === null);
-  const agents = fleet.filter((member) => member.parent !== null);
-  const base = `/g/${guard}`;
-  const steps = [
-    { label: 'Add an agent', href: `${base}/agents`, isDone: agents.length > 0 },
-    { label: 'Add a payee', href: `${base}/payees`, isDone: payees.length > 0 },
-    { label: 'Make a payment', href: `${base}/payments`, isDone: attempts.length > 0 },
-  ];
-  const next = steps.find((step) => !step.isDone);
+  const form = { guard, owner, agents: [], payees: [] };
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Tile label="Treasury" value={formatAmount(treasury)} unit="USDC" />
-        <Tile
-          label="Spent this week"
-          value={formatAmount(root?.budget.spent ?? 0n)}
-          unit={`of ${formatAmount(root?.budget.limit ?? 0n)}`}
-        />
-        <Tile label="Agents" value={String(agents.length)} />
-        <Tile label="Waiting for approval" value={String(proposals.length)} />
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Stat label="Treasury">
+          <p>
+            {formatAmount(treasury)}
+            <span className="text-sm text-soft"> USDC</span>
+          </p>
+          <ActionDialog {...form} action="fund" label="Add test USDC to the treasury">
+            Top up
+          </ActionDialog>
+        </Stat>
+        <Stat label="Spent this week">
+          <p>
+            {formatAmount(root?.budget.spent ?? 0n)}
+            <span className="text-sm text-soft"> of {formatAmount(root?.budget.limit ?? 0n)}</span>
+          </p>
+        </Stat>
+        <Stat label="Waiting for approval">
+          <p>{proposals.length}</p>
+          {proposals.length > 0 && (
+            <Link href={`/g/${guard}/activity`} className="text-xs text-soft underline">
+              Decide
+            </Link>
+          )}
+        </Stat>
       </div>
 
-      {next !== undefined && (
-        <section aria-labelledby="start-heading" className="mt-10">
-          <h2 id="start-heading" className="text-3xl">
-            Get started
-          </h2>
-          <ol className="mt-4 grid gap-3 sm:grid-cols-3">
-            {steps.map((step, index) => (
-              <li key={step.label}>
-                <Link
-                  href={step.href}
-                  className={`block rounded-2xl border p-5 ${
-                    step === next ? 'border-accent bg-panel' : 'border-line bg-panel'
-                  }`}
-                >
-                  <span className="text-sm text-soft">
-                    {step.isDone ? 'Done' : `Step ${index + 1}`}
-                  </span>
-                  <span
-                    className={`mt-1 block text-2xl ${step.isDone ? 'text-soft line-through' : ''}`}
-                  >
-                    {step.label}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      <section aria-labelledby="recent-heading" className="mt-10">
-        <div className="flex items-baseline justify-between">
-          <h2 id="recent-heading" className="text-3xl">
-            Recent payments
-          </h2>
-          <Link href={`${base}/payments`} className="text-sm text-soft underline">
-            All payments
-          </Link>
+      <div className="tree-canvas mt-4 grid gap-10 rounded-3xl border border-line p-6 lg:grid-cols-[1fr_15rem]">
+        <div className="min-w-0 overflow-x-auto pb-1">
+          <Column title="Can spend">
+            <FleetTree guard={guard} fleet={fleet} payees={payees.map((payee) => payee.name)} />
+          </Column>
         </div>
-        <div className="mt-4">
-          <PayAttempts guard={guard} limit={RECENT} />
-        </div>
-      </section>
+        <Column
+          title="Can be paid"
+          action={
+            <ActionDialog
+              {...form}
+              action="payee"
+              label="Add a payee"
+              rootName={rootName}
+              isNext={fleet.length > 1 && payees.length === 0}
+            >
+              <span aria-hidden="true">+</span>
+            </ActionDialog>
+          }
+        >
+          {payees.length === 0 ? (
+            <p className="text-sm text-soft">Nobody yet.</p>
+          ) : (
+            <ul className="grid gap-3">
+              {payees.map((payee) => {
+                const label = payee.name.split('.', 1)[0] ?? payee.name;
+                return (
+                  <li key={payee.name} className="rounded-xl border border-line bg-panel p-3">
+                    <p className="truncate font-mono text-sm" title={payee.name}>
+                      {label}
+                      <span className="text-soft">{payee.name.slice(label.length)}</span>
+                    </p>
+                    <p className="mt-2 flex items-center justify-between text-xs text-soft">
+                      Pinned to
+                      <a
+                        href={`${EXPLORER_URL}/address/${payee.address}`}
+                        className="font-mono hover:text-ink"
+                      >
+                        {shortAddress(payee.address)}
+                      </a>
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Column>
+      </div>
     </>
   );
 }
 
-export default function OverviewPage({ params }: Readonly<OrgProps>) {
+/** One organisation at a glance: what it holds, who can spend, and who can be paid. */
+export default function BoardPage({ params }: Readonly<OrgProps>) {
   return (
-    <>
-      <PageHead title="Overview" purpose="What this organisation holds and what its agents did." />
-      <Suspense fallback={<Loading />}>
-        <Overview params={params} />
-      </Suspense>
-    </>
+    <Suspense fallback={<Loading />}>
+      <Board params={params} />
+    </Suspense>
   );
 }
