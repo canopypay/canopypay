@@ -10,8 +10,12 @@ export default createConfig({
   chains: {
     sepolia: {
       id: sepolia.chainId,
-      // The node must keep logs back to the first Guard, which pruned public nodes do not.
-      rpc: process.env.PONDER_RPC_URL_11155111 ?? 'https://sepolia.gateway.tenderly.co',
+      // The first node must keep logs back to the first Guard, which pruned public nodes do
+      // not. The second carries on when the first limits requests.
+      rpc: [
+        process.env.PONDER_RPC_URL_11155111 ?? 'https://sepolia.gateway.tenderly.co',
+        'https://ethereum-sepolia-rpc.publicnode.com',
+      ],
     },
   },
   contracts: {
