@@ -36,7 +36,7 @@ const TITLES: Record<Action, string> = {
   fund: 'Add test USDC',
 };
 
-interface ActionFormProps {
+export interface ActionFormProps {
   action: Action;
   guard: Address;
   /** The name a new agent or payee goes under. */
