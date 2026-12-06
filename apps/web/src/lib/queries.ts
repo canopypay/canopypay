@@ -32,7 +32,8 @@ export async function getTarget(guard: Address): Promise<Deployment | null> {
   try {
     return await loadTarget(guard);
   } catch {
-    return null;
+    // Asked again uncached, so that a failed read throws instead of looking like a miss.
+    return loadDeployment(client, guard);
   }
 }
 
