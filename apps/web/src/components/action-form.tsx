@@ -6,6 +6,8 @@ import {
   fundTreasury,
   loadDeployment,
   pay,
+  SCOPES,
+  SKILLS,
   spawnChild,
   TOKEN_DECIMALS,
 } from '@canopypay/sdk';
@@ -68,6 +70,13 @@ async function run(action: Action, form: FormData, props: ActionFormProps): Prom
           parentName,
           label: fieldOf(form, 'label'),
           childAddress: getAddress(fieldOf(form, 'address')),
+          records: {
+            skills: form
+              .getAll('skills')
+              .filter((skill) => typeof skill === 'string')
+              .join(','),
+            scope: fieldOf(form, 'scope'),
+          },
           limit: amountOf(form, 'limit'),
           period: WEEK,
           autoLimit: amountOf(form, 'auto'),
@@ -212,6 +221,25 @@ export function ActionForm(props: Readonly<ActionFormProps>) {
             <Field name="address" label="Agent wallet" defaultValue={account} />
             <Field name="limit" label="Weekly limit, USDC" type="number" defaultValue="500" />
             <Field name="auto" label="Pays without asking up to" type="number" defaultValue="100" />
+            <Choice
+              name="scope"
+              label="Buys"
+              options={SCOPES.map((scope) => ({ value: scope, text: scope }))}
+            />
+            <fieldset className="flex gap-4 text-sm">
+              <legend className="mb-1">Can</legend>
+              {Object.keys(SKILLS).map((skill) => (
+                <label key={skill} className="flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    name="skills"
+                    value={skill}
+                    defaultChecked={skill === 'pay'}
+                  />
+                  {skill}
+                </label>
+              ))}
+            </fieldset>
           </>
         );
 

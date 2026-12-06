@@ -6,10 +6,12 @@ import {
   type FleetMember,
   guardAbi,
   loadDeployment,
+  type Profile,
   type Proposal,
   readFleet,
   readPayees,
   readPendingProposals,
+  readProfile,
   verifyIdentity,
 } from '@canopypay/sdk';
 import { cacheLife } from 'next/cache';
@@ -65,6 +67,13 @@ export async function getPendingProposals(guard: Address): Promise<Proposal[]> {
   'use cache';
   cacheLife('seconds');
   return readPendingProposals(client, await requireTarget(guard));
+}
+
+/** What the owner wrote on a name: its skills and scope. */
+export async function getProfile(name: string): Promise<Profile> {
+  'use cache';
+  cacheLife('minutes');
+  return readProfile(client, name);
 }
 
 /** The ERC-8004 agent id of a name, when its link to the registry holds in both directions. */
