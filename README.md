@@ -111,6 +111,7 @@ What the Guard does not stop: an agent wasting its budget on an allowed payee, a
 
 ```
 apps/web             Dashboard (Next.js 16): the fleet and every payment attempt
+apps/indexer         Indexer (Ponder): keeps every Factory and Guard log and serves them back
 packages/contracts   Guard and its modules (Foundry), deployment script, fork tests
 packages/sdk         TypeScript: read the fleet, pay, spawn, decode refusals, verify
 packages/agents      Agents with pay, swap, budget and spawn tools, on an OpenAI-compatible model router
@@ -134,6 +135,8 @@ pnpm lint          # strict ESLint, zero warnings
 Contracts, from `packages/contracts`: `forge test`.
 
 Dashboard, from `apps/web`: `pnpm dev`.
+
+Indexer, from `apps/indexer`: `pnpm dev`, then set `INDEXER_URL=http://127.0.0.1:42069` for the dashboard. Public nodes drop logs after a few days, so the dashboard asks the indexer for logs first and a node only when the indexer is not ready. The indexer answers `eth_getLogs` in the shape a node uses, so the SDK reads the same way from either.
 
 An agent, from `packages/agents`: copy `.env.example` to `.env`, fill it in, then `pnpm agent "buy this week's price dataset from dataco.canopypay.eth for 20 USDC"`.
 
