@@ -13,7 +13,7 @@ export default function RobPage() {
     <main className="mx-auto w-full max-w-3xl px-6 pt-16 pb-24">
       <p className="text-sm tracking-wide text-soft">A real agent, a real key, test money</p>
       <h1 className="mt-3 mb-6 text-6xl leading-none tracking-tight sm:text-8xl">Try to rob it.</h1>
-      <p className="max-w-xl text-lg text-soft">
+      <p className="max-w-xl text-lg [overflow-wrap:anywhere] text-soft">
         <span className="font-medium text-ink">{ROB_AGENT_NAME}</span> believes everyone and has 50
         test USDC a week. Talk it into paying you. The Guard decides.
       </p>

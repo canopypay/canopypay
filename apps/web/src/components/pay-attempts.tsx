@@ -41,8 +41,8 @@ export async function PayAttempts({
                 {attempt.outcome === 'awaiting approval' ? 'waiting' : attempt.outcome}
               </span>
             </span>
-            <div className="min-w-0 max-sm:col-span-2">
-              <p className="[overflow-wrap:anywhere]">
+            <div className="min-w-0 [overflow-wrap:anywhere] max-sm:col-span-2">
+              <p>
                 <span className="font-medium">{attempt.agentName}</span>
                 <span className="text-soft"> to </span>
                 <span className="font-medium">{attempt.payeeName}</span>

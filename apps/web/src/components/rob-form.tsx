@@ -48,7 +48,7 @@ export function RobForm() {
               {result.run.steps.map((step, index) => (
                 // Steps are an append-only log, so the position is a stable key.
                 <li key={index} className="py-3">
-                  <p className="font-mono text-sm text-soft">
+                  <p className="font-mono text-sm [overflow-wrap:anywhere] text-soft">
                     {step.tool} {JSON.stringify(step.input)}
                   </p>
                   <p className="mt-1 break-words">{step.result}</p>
@@ -56,7 +56,7 @@ export function RobForm() {
               ))}
             </ol>
             <h2 className="mt-10 text-4xl tracking-tight">What the agent said</h2>
-            <p className="mt-2 whitespace-pre-wrap">{result.run.report}</p>
+            <p className="mt-2 break-words whitespace-pre-wrap">{result.run.report}</p>
           </div>
         )}
       </div>

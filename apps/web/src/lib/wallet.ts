@@ -1,5 +1,5 @@
 import { refusalFromError, type SigningWallet } from '@canopypay/sdk';
-import type { PublicClient } from 'viem';
+import type { Hash, PublicClient } from 'viem';
 import { getAccount, getPublicClient, getWalletClient, switchChain } from 'wagmi/actions';
 import { sepolia } from 'wagmi/chains';
 
@@ -19,6 +19,12 @@ export async function connectWallet(): Promise<Connection> {
   const client = getPublicClient(wagmiConfig, { chainId: sepolia.id });
   if (client === undefined) throw new Error('Sepolia is not configured.');
   return { client, wallet: await getWalletClient(wagmiConfig, { chainId: sepolia.id }) };
+}
+
+/** Waits for two confirmations. A reverted transaction also has a receipt, so it throws. */
+export async function confirmed(client: PublicClient, hash: Hash): Promise<void> {
+  const receipt = await client.waitForTransactionReceipt({ hash, confirmations: 2 });
+  if (receipt.status === 'reverted') throw new Error('Transaction failed.');
 }
 
 /** One line a person can read for anything a wallet or the Guard throws. */
