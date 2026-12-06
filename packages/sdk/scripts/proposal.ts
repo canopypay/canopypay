@@ -4,7 +4,7 @@ import { sepolia } from 'viem/chains';
 
 import { TOKEN_DECIMALS } from '../src/deployment.ts';
 import { refusalFromError } from '../src/errors.ts';
-import { decideProposal, readPendingProposals } from '../src/guard.ts';
+import { confirm, decideProposal, readPendingProposals } from '../src/guard.ts';
 import { dnsDecode } from '../src/names.ts';
 
 /**
@@ -38,7 +38,7 @@ if (decision === undefined) {
 
   try {
     const hash = await decideProposal(client, wallet, BigInt(id), decision);
-    await client.waitForTransactionReceipt({ hash, confirmations: 2 });
+    await confirm(client, hash);
     console.info(`Proposal ${id}: ${decision} in ${hash}`);
   } catch (error) {
     const refusal = refusalFromError(error);

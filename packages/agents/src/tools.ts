@@ -1,4 +1,5 @@
 import {
+  confirm,
   guardAbi,
   pay,
   payWithSwap,
@@ -98,7 +99,7 @@ export function createTools({
           payeeName,
           amount: toBaseUnits(amount),
         });
-        const receipt = await client.waitForTransactionReceipt({ hash, confirmations: 2 });
+        const receipt = await confirm(client, hash);
         const events = parseEventLogs({ abi: guardAbi, logs: receipt.logs });
         const outcome = events.some((event) => event.eventName === 'Paid')
           ? 'Paid'
@@ -130,7 +131,7 @@ export function createTools({
           amountIn: toBaseUnits(amount),
           slippageBps: SLIPPAGE_BPS,
         });
-        await client.waitForTransactionReceipt({ hash: swap.hash, confirmations: 2 });
+        await confirm(client, swap.hash);
         return `Paid with a swap. The payee received at least ${swap.minOut} base units of token ${swap.tokenOut}. Transaction ${swap.hash}`;
       } catch (error) {
         const refusal = refusalFromError(error);

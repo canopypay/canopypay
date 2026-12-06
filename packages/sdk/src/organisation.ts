@@ -12,7 +12,7 @@ import {
 import { type Deployment, deployment } from './deployment.ts';
 import { factoryAbi } from './generated/factory-abi.ts';
 import { guardAbi } from './generated/guard-abi.ts';
-import { type SigningWallet } from './guard.ts';
+import { confirm, type SigningWallet } from './guard.ts';
 import { dnsDecode } from './names.ts';
 
 /** ENSv2 on Sepolia: the registry of `.eth` names and its registrar. */
@@ -28,7 +28,6 @@ const tokenAbi = parseAbi(['function mint(address to, uint256 amount)']);
 
 /** Estimates on public Sepolia endpoints run low for contract creation; this leaves headroom. */
 const GAS_HEADROOM_PERCENT = 150n;
-const CONFIRMATIONS = 2;
 
 const factory = {
   address: getAddress(sepolia.factory.address),
@@ -78,7 +77,7 @@ export async function reserveName(
   const call = { ...factory, functionName: 'reserve', args: [label, secret] } as const;
   const gas = await client.estimateContractGas({ ...call, account: wallet.account });
   const hash = await wallet.writeContract({ ...call, gas: (gas * GAS_HEADROOM_PERCENT) / 100n });
-  await client.waitForTransactionReceipt({ hash, confirmations: CONFIRMATIONS });
+  await confirm(client, hash);
   return hash;
 }
 
@@ -95,7 +94,7 @@ export async function launchOrganisation(
   } as const;
   const gas = await client.estimateContractGas({ ...call, account: wallet.account });
   const hash = await wallet.writeContract({ ...call, gas: (gas * GAS_HEADROOM_PERCENT) / 100n });
-  const receipt = await client.waitForTransactionReceipt({ hash, confirmations: CONFIRMATIONS });
+  const receipt = await confirm(client, hash);
 
   const [created] = parseEventLogs({
     abi: factoryAbi,

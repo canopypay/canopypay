@@ -10,7 +10,7 @@ import {
 
 import { type Deployment, deployment } from './deployment.ts';
 import { guardAbi } from './generated/guard-abi.ts';
-import { allocate, type SigningWallet } from './guard.ts';
+import { allocate, confirm, type SigningWallet } from './guard.ts';
 import { dnsDecode, dnsEncode, nodeOf } from './names.ts';
 
 /** ENSv2 contracts on Sepolia used to create a subname. */
@@ -23,9 +23,6 @@ const COIN_TYPE_ETH = 60n;
 const NAME_LIFETIME_SECONDS = 300n * 86_400n;
 /** The node simulation underestimates proxy deployments through the factory about fourfold. */
 const PROXY_DEPLOY_GAS = 1_500_000n;
-
-/** Public endpoints balance across nodes; a second block keeps the next read from lagging. */
-const CONFIRMATIONS = 2;
 
 const factoryAbi = parseAbi([
   'function deployProxy(address implementation, uint256 salt, bytes data) returns (address)',
@@ -98,7 +95,7 @@ export async function createName(
   const account = wallet.account;
   const transactions: Hex[] = [];
   const send = async (hash: Hex): Promise<void> => {
-    await client.waitForTransactionReceipt({ hash, confirmations: CONFIRMATIONS });
+    await confirm(client, hash);
     transactions.push(hash);
   };
 
@@ -198,7 +195,7 @@ export async function spawnChild(
     target,
   );
   const hash = await allocate(client, wallet, budget, target);
-  await client.waitForTransactionReceipt({ hash, confirmations: CONFIRMATIONS });
+  await confirm(client, hash);
   return { name, transactions: [...transactions, hash] };
 }
 
