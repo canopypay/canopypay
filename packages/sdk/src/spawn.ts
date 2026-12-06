@@ -36,6 +36,8 @@ const resolverAbi = parseAbi([
   'struct Grant { address account; uint256 roleBitmap; }',
   'function initialize(Grant[] grants, bytes[] calls)',
   'function setAddress(bytes name, uint256 coinType, bytes addressBytes)',
+  'function setText(bytes name, string key, string value)',
+  'function multicall(bytes[] data) returns (bytes[] results)',
 ]);
 
 export interface NameArgs {
@@ -45,6 +47,8 @@ export interface NameArgs {
   label: string;
   /** The address the new name resolves to, which becomes its controller. */
   address: Address;
+  /** Text records written with the address, such as `skills` and `scope`. Empty ones are left out. */
+  records?: Readonly<Record<string, string>> | undefined;
 }
 
 export interface SpawnArgs {
@@ -54,6 +58,8 @@ export interface SpawnArgs {
   label: string;
   /** The address the new name resolves to, which becomes its controller. */
   childAddress: Address;
+  /** Text records for the new name; see {@link NameArgs.records}. */
+  records?: Readonly<Record<string, string>> | undefined;
   limit: bigint;
   period: bigint;
   autoLimit: bigint;
@@ -126,12 +132,30 @@ export async function createName(
     );
   }
 
+  // One transaction for the address and every record, so records cost no extra confirmation.
+  const encodedName = dnsEncode(name);
+  const records = Object.entries(args.records ?? {}).filter(([, value]) => value !== '');
   await send(
     await wallet.writeContract({
       address: resolver,
       abi: resolverAbi,
-      functionName: 'setAddress',
-      args: [dnsEncode(name), COIN_TYPE_ETH, args.address],
+      functionName: 'multicall',
+      args: [
+        [
+          encodeFunctionData({
+            abi: resolverAbi,
+            functionName: 'setAddress',
+            args: [encodedName, COIN_TYPE_ETH, args.address],
+          }),
+          ...records.map(([key, value]) =>
+            encodeFunctionData({
+              abi: resolverAbi,
+              functionName: 'setText',
+              args: [encodedName, key, value],
+            }),
+          ),
+        ],
+      ],
     }),
   );
 
@@ -191,7 +215,12 @@ export async function spawnChild(
   const { name, transactions } = await createName(
     client,
     wallet,
-    { parentName: args.parentName, label: args.label, address: args.childAddress },
+    {
+      parentName: args.parentName,
+      label: args.label,
+      address: args.childAddress,
+      records: args.records,
+    },
     target,
   );
   const hash = await allocate(client, wallet, budget, target);

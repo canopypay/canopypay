@@ -3,7 +3,7 @@ import type { Address } from 'viem';
 
 import { EXPLORER_URL } from '@/lib/chain';
 import { formatAmount, shortAddress } from '@/lib/format';
-import { getVerifiedAgentId } from '@/lib/queries';
+import { getProfile, getVerifiedAgentId } from '@/lib/queries';
 
 import { ActionDialog } from './action-dialog';
 
@@ -11,7 +11,10 @@ type ChildrenOf = ReadonlyMap<string, FleetMember[]>;
 
 /** One name: what it spent of what its parent gave it, and who holds it. */
 async function Member({ member }: Readonly<{ member: FleetMember }>) {
-  const agentId = await getVerifiedAgentId(member.name);
+  const [agentId, profile] = await Promise.all([
+    getVerifiedAgentId(member.name),
+    getProfile(member.name),
+  ]);
   const { limit, spent, autoLimit } = member.budget;
   const percent = limit === 0n ? 0 : Math.min(100, Number((spent * 100n) / limit));
   const label = member.name.split('.', 1)[0] ?? member.name;
@@ -30,6 +33,16 @@ async function Member({ member }: Readonly<{ member: FleetMember }>) {
           </span>
         )}
       </h3>
+      {profile.scope !== null && <p className="mt-1 text-xs text-soft">Buys {profile.scope}</p>}
+      {profile.skills !== null && profile.skills.length > 0 && (
+        <ul className="mt-1.5 flex flex-wrap gap-1" aria-label="Skills">
+          {profile.skills.map((skill) => (
+            <li key={skill} className="rounded border border-line px-1.5 text-xs text-soft">
+              {skill}
+            </li>
+          ))}
+        </ul>
+      )}
       <p className="mt-2.5 text-lg leading-none font-medium tabular-nums">
         {formatAmount(spent)}
         <span className="text-sm font-normal text-soft"> / {formatAmount(limit)} USDC</span>

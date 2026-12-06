@@ -39,6 +39,7 @@ export {
   reserveName,
   type Terms,
 } from './organisation.ts';
+export { type Profile, readProfile, type Scope, SCOPES, type Skill, SKILLS } from './profile.ts';
 export { resolveAddress, resolveText } from './resolve.ts';
 export {
   allowPayee,
