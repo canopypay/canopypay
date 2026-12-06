@@ -30,7 +30,7 @@ docker rm -f "$INDEXER" >/dev/null 2>&1 || true
 indexer_env=()
 if [ -f apps/indexer/.env.local ]; then indexer_env=(--env-file apps/indexer/.env.local); fi
 docker run -d --name "$INDEXER" --network "$NETWORK" --restart unless-stopped \
-  "${indexer_env[@]}" "$INDEXER" >/dev/null
+  -p 127.0.0.1:42069:42069 "${indexer_env[@]}" "$INDEXER" >/dev/null
 
 # What runs now is what to go back to, not whatever was built last.
 previous=$(docker inspect -f '{{.Image}}' "$WEB" 2>/dev/null || true)
