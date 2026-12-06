@@ -1,0 +1,5 @@
+{
+  "extends": "@canopypay/config/tsconfig.base.json",
+  "compilerOptions": { "moduleResolution": "bundler", "module": "esnext" },
+  "include": ["ponder-env.d.ts", "*.ts", "src", "test"]
+}

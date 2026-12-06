@@ -2,29 +2,47 @@ import { custom, http, type Transport } from 'viem';
 
 const DEFAULT_RPC_URL = 'https://ethereum-sepolia-rpc.publicnode.com';
 /**
- * Public RPC nodes prune logs after a few days and cap a query at 50,000 blocks. Canopy finds
- * agents, payees and proposals from the Guard's events since its deployment, so a log query the
- * node refuses is answered by the explorer's node, which keeps the whole history. The explorer
- * limits how often it may be asked, so it is the second choice and not the first.
+ * Canopy finds agents, payees and proposals from the Guard's events since its deployment, and
+ * public nodes prune logs after a few days and cap a query at 50,000 blocks. So a log query is
+ * answered, in this order, by the Canopy indexer when one is given, then the node, then the
+ * explorer's node, which keeps the whole history but limits how often it may be asked.
  * ponytail: the explorer returns at most 1,000 logs per query; page it when a Guard gets there.
  */
-const HISTORY_RPC_URL = 'https://eth-sepolia.blockscout.com/api/eth-rpc';
+const EXPLORER_RPC_URL = 'https://eth-sepolia.blockscout.com/api/eth-rpc';
 const RETRY = { retryCount: 6, retryDelay: 1500 };
+/** A log source that fails is skipped at once: the next one is the retry. */
+const ONE_TRY = { retryCount: 0, timeout: 4000 };
 
-/** Sepolia over HTTP, with `eth_getLogs` answered from full history when the node cannot. */
-export function sepoliaTransport(rpcUrl: string = DEFAULT_RPC_URL): Transport {
+/**
+ * Sepolia over HTTP. `logsUrl` is the indexer's `eth_getLogs` endpoint; without it, or when it
+ * does not answer, logs come from the node and then from the explorer.
+ */
+export function sepoliaTransport(rpcUrl: string = DEFAULT_RPC_URL, logsUrl?: string): Transport {
   return (config) => {
     const rpc = http(rpcUrl, RETRY)(config);
-    const history = http(HISTORY_RPC_URL, { retryCount: 2 })(config);
-    return custom({
-      async request(args: { method: string; params?: unknown }) {
-        if (args.method !== 'eth_getLogs') return rpc.request(args as never);
-        try {
-          return await rpc.request(args as never);
-        } catch {
-          return history.request(args as never);
-        }
+    const logSources = [
+      ...(logsUrl === undefined ? [] : [http(logsUrl, ONE_TRY)(config)]),
+      http(rpcUrl, ONE_TRY)(config),
+      http(EXPLORER_RPC_URL, { retryCount: 2 })(config),
+    ];
+    /** Asks each source in turn until one answers; throws what the last one threw. */
+    const askFrom = async (position: number, args: never): Promise<unknown> => {
+      const source = logSources[position];
+      if (source === undefined) throw new Error('No log source');
+      try {
+        return await source.request(args);
+      } catch (error) {
+        if (position === logSources.length - 1) throw error;
+        return askFrom(position + 1, args);
+      }
+    };
+    return custom(
+      {
+        request: (args: { method: string; params?: unknown }) =>
+          args.method === 'eth_getLogs' ? askFrom(0, args as never) : rpc.request(args as never),
       },
-    })(config);
+      // Each source above already retries as much as it should.
+      { retryCount: 0 },
+    )(config);
   };
 }

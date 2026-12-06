@@ -6,3 +6,7 @@
 packages/contracts/out
 packages/contracts/cache
 packages/contracts/broadcast
+**/.ponder
+docs
+reports
+research_notes

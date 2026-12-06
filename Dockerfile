@@ -7,6 +7,7 @@ RUN corepack enable
 
 # Manifests first, so the install layer is reused until a dependency changes.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/indexer/package.json apps/indexer/
 COPY apps/web/package.json apps/web/
 COPY packages/agents/package.json packages/agents/
 COPY packages/config/package.json packages/config/
