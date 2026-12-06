@@ -1,8 +1,8 @@
 {
   "chainId": 11155111,
-  "deployedAt": "2026-12-04",
-  "guard": "0xE8B23FD668180B46B37b2501d89E0B78f4153055",
-  "guardDeployBlock": 12267754,
+  "deployedAt": "2026-12-06",
+  "guard": "0x39ec399f8E481C174A61c48e593013915Fd1c7F7",
+  "guardDeployBlock": 12280928,
   "token": "0x240B0316dF57887DBBE58B586508B19e633A14AA",
   "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
   "owner": "0x3B4f0135465d444a5bD06Ab90fC59B73916C85F5",
@@ -30,12 +30,15 @@
     }
   },
   "firstTransactions": {
-    "paid": "0x62bb640c5f6743d47f19a82bff1463d3ef291171ecc01dedaa678c6acfb6e5e0",
-    "paidWithSwap": "0x3c59de160d9d72bd86a64716085e8aa07e058ad416c6cbe953f9b4a6598b9a78",
-    "refusedPayeeNotAllowed": "0xa035cc35a7df2453648ba006d9092fd54fe80d027bb6c71636fca5b6cc6bf7af",
-    "paidThreeLevels": "0xd501d3a36ed586cf053d7e91459ba5279ea63704866715b7dd110e3269b88296"
+    "paid": "0xa366a89f096dfe5c001779a6caa696d953c499a5259bfbf80294b9479accfcff",
+    "paidWithSwap": "0x756187af154d259938624e32c501f234c85cc0e23be0221898bc4b57ae60be45",
+    "refusedPayeeNotAllowed": "0xd6f49cf1946a6eec10fddae069cab0aeb97fe6daf701e50cc0ae5f03ac823cc8",
+    "paidThreeLevels": "0x014acc6bc30d707f64c65a44d333a2868a6fe74c17d55aed204eaa8694d5f6cd"
   },
-  "previousGuards": ["0xA0FcC55310AFBDC6b1C024406DD22B16150B158c"],
+  "previousGuards": [
+    "0xA0FcC55310AFBDC6b1C024406DD22B16150B158c",
+    "0xE8B23FD668180B46B37b2501d89E0B78f4153055"
+  ],
   "uniswap": {
     "swapRouter": "0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E",
     "pool": "0xe4272Dbd88f49402789deBc46Ac3f89F3955EF48",
@@ -44,7 +47,7 @@
   },
   "identityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
   "factory": {
-    "address": "0xbA5F4496e5F631414fFA7C3aCDA6Ebb90b4B55Ce",
-    "deployBlock": 12270051
+    "address": "0xc2FfC6EC2EdDEa3889FA025948F9d08B35332c46",
+    "deployBlock": 12280937
   }
 }
