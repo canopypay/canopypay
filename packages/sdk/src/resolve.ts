@@ -1,5 +1,7 @@
 import {
   type Address,
+  BaseError,
+  ContractFunctionRevertedError,
   decodeFunctionResult,
   encodeFunctionData,
   type Hex,
@@ -28,9 +30,14 @@ async function resolve(client: PublicClient, name: string, data: Hex): Promise<H
       args: [dnsEncode(name), data],
     });
     return result;
-  } catch {
+  } catch (error) {
     // An unregistered name or one without a resolver reverts; both mean "not set".
-    return null;
+    // Anything else, such as a node that does not answer, says nothing about the name.
+    const isRevert =
+      error instanceof BaseError &&
+      error.walk((cause) => cause instanceof ContractFunctionRevertedError) !== null;
+    if (isRevert) return null;
+    throw error;
   }
 }
 
