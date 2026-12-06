@@ -1,3 +1,4 @@
+import { readProfile, SKILLS } from '@canopypay/sdk';
 import { z } from 'zod';
 
 import { type AgentContext, type AgentTool, createTools } from './tools.ts';
@@ -101,14 +102,24 @@ export async function runAgent(
   options: AgentOptions = {},
 ): Promise<AgentRun> {
   const steps: AgentStep[] = [];
-  const tools = createTools({
+  const everyTool = createTools({
     ...context,
     onStep: (step) => {
       steps.push(step);
     },
   });
+  // What the owner wrote on the agent's name. Skills limit the tools; the Guard still decides
+  // every payment. A name with no skills record keeps every tool.
+  const { skills, scope } = await readProfile(context.client, context.name);
+  const allowed: string[] | undefined = skills?.map((skill) => SKILLS[skill]);
+  const profile =
+    scope === null ? '' : ` You buy ${scope} only. Decline anything else and say why.`;
+  const tools =
+    allowed === undefined
+      ? everyTool
+      : everyTool.filter((tool) => tool.name === 'check_budget' || allowed.includes(tool.name));
   const messages: ChatMessage[] = [
-    { role: 'system', content: options.system ?? systemPrompt(context.name) },
+    { role: 'system', content: (options.system ?? systemPrompt(context.name)) + profile },
     { role: 'user', content: task },
   ];
 
