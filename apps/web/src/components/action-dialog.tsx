@@ -1,26 +1,32 @@
 'use client';
 
 import { useModal } from 'connectkit';
-import { useRef } from 'react';
-import type { Address } from 'viem';
+import { type ReactNode, useRef } from 'react';
 
 import { useWallet } from '@/lib/use-wallet';
 
-import { ActionForm } from './action-form';
+import { ActionForm, type ActionFormProps } from './action-form';
 
-interface AddAgentProps {
-  guard: Address;
-  /** The name the new agent goes under. */
-  parentName: string;
-  /** The wallet that name resolves to, the only one that may add below it. */
-  controller: Address;
+interface ActionDialogProps extends ActionFormProps {
+  /** What the button does, for people who cannot see it. */
+  label: string;
+  /** What the button shows: a plus, or a word. */
+  children: ReactNode;
+  /** Marks the button as the next thing to do in a new organisation. */
+  isNext?: boolean;
 }
 
-/** A plus beside a name that opens the form for adding an agent below it. */
-export function AddAgent({ guard, parentName, controller }: Readonly<AddAgentProps>) {
+/** A small button that opens one action's form in a dialog. */
+export function ActionDialog({
+  label,
+  children,
+  isNext = false,
+  ...form
+}: Readonly<ActionDialogProps>) {
   const dialog = useRef<HTMLDialogElement>(null);
   const account = useWallet();
   const { setOpen } = useModal();
+
   return (
     <>
       <button
@@ -30,14 +36,19 @@ export function AddAgent({ guard, parentName, controller }: Readonly<AddAgentPro
           if (account === null) setOpen(true);
           else dialog.current?.showModal();
         }}
-        aria-label={`Add an agent under ${parentName}`}
-        className="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-panel text-soft hover:border-line-strong hover:text-ink"
+        aria-label={label}
+        className="relative grid h-7 min-w-7 shrink-0 place-items-center rounded-full border border-line bg-panel px-2.5 text-xs text-soft hover:border-line-strong hover:text-ink"
       >
-        <span aria-hidden="true">+</span>
+        {children}
+        {isNext && (
+          <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-red-500">
+            <span className="sr-only">Next step</span>
+          </span>
+        )}
       </button>
       <dialog
         ref={dialog}
-        aria-label={`Add an agent under ${parentName}`}
+        aria-label={label}
         className="m-auto w-full max-w-sm bg-transparent text-ink backdrop:bg-black/70 backdrop:backdrop-blur-sm"
       >
         <div className="relative">
@@ -49,14 +60,7 @@ export function AddAgent({ guard, parentName, controller }: Readonly<AddAgentPro
           >
             <span aria-hidden="true">&#10005;</span>
           </button>
-          <ActionForm
-            action="agent"
-            guard={guard}
-            rootName={parentName}
-            owner={controller}
-            agents={[]}
-            payees={[]}
-          />
+          <ActionForm {...form} />
         </div>
       </dialog>
     </>

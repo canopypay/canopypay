@@ -3,9 +3,9 @@ import type { Address } from 'viem';
 
 import { EXPLORER_URL } from '@/lib/chain';
 import { formatAmount, shortAddress } from '@/lib/format';
-import { getFleet, getVerifiedAgentId } from '@/lib/queries';
+import { getVerifiedAgentId } from '@/lib/queries';
 
-import { AddAgent } from './add-agent';
+import { ActionDialog } from './action-dialog';
 
 type ChildrenOf = ReadonlyMap<string, FleetMember[]>;
 
@@ -62,26 +62,54 @@ async function Member({ member }: Readonly<{ member: FleetMember }>) {
   );
 }
 
+/** What every card on the board needs to offer its actions. */
+interface BoardContext {
+  guard: Address;
+  childrenOf: ChildrenOf;
+  payees: readonly string[];
+  /** True while the organisation has no agent yet. */
+  isEmpty: boolean;
+}
+
 /** A name with, indented under it, the names it gave budgets to. Lines come from `.name-tree`. */
-function Branch({
-  member,
-  guard,
-  childrenOf,
-}: Readonly<{ member: FleetMember; guard: Address; childrenOf: ChildrenOf }>) {
-  const children = childrenOf.get(member.name) ?? [];
+function Branch({ member, board }: Readonly<{ member: FleetMember; board: BoardContext }>) {
+  const children = board.childrenOf.get(member.name) ?? [];
+  const { address } = member;
+  const form = { guard: board.guard, agents: [], payees: [] };
   return (
     <li>
       <div className="flex items-center gap-2">
         <Member member={member} />
         {/* ponytail: names made by the app get no subregistry, so only the root can add below itself. */}
-        {member.parent === null && member.address !== null && (
-          <AddAgent guard={guard} parentName={member.name} controller={member.address} />
+        {member.parent === null && address !== null && (
+          <ActionDialog
+            {...form}
+            action="agent"
+            label={`Add an agent under ${member.name}`}
+            rootName={member.name}
+            owner={address}
+            isNext={board.isEmpty}
+          >
+            <span aria-hidden="true">+</span>
+          </ActionDialog>
+        )}
+        {member.parent !== null && address !== null && (
+          <ActionDialog
+            {...form}
+            action="pay"
+            label={`Pay from ${member.name}`}
+            owner={address}
+            agents={[{ name: member.name, address }]}
+            payees={board.payees}
+          >
+            Pay
+          </ActionDialog>
         )}
       </div>
       {children.length > 0 && (
         <ul>
           {children.map((child) => (
-            <Branch key={child.node} member={child} guard={guard} childrenOf={childrenOf} />
+            <Branch key={child.node} member={child} board={board} />
           ))}
         </ul>
       )}
@@ -89,8 +117,12 @@ function Branch({
   );
 }
 
-export async function FleetTree({ guard }: Readonly<{ guard: Address }>) {
-  const fleet = await getFleet(guard);
+/** Who can spend: the root name and every name below it, each with its budget. */
+export function FleetTree({
+  guard,
+  fleet,
+  payees,
+}: Readonly<{ guard: Address; fleet: readonly FleetMember[]; payees: readonly string[] }>) {
   const childrenOf = new Map<string, FleetMember[]>();
   for (const member of fleet) {
     if (member.parent === null) continue;
@@ -100,10 +132,8 @@ export async function FleetTree({ guard }: Readonly<{ guard: Address }>) {
   if (root === undefined) return <p className="text-soft">No names yet.</p>;
 
   return (
-    <div className="tree-canvas overflow-x-auto rounded-3xl border border-line px-6 py-8">
-      <ul className="name-tree">
-        <Branch member={root} guard={guard} childrenOf={childrenOf} />
-      </ul>
-    </div>
+    <ul className="name-tree">
+      <Branch member={root} board={{ guard, childrenOf, payees, isEmpty: fleet.length < 2 }} />
+    </ul>
   );
 }
