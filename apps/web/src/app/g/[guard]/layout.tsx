@@ -1,38 +1,14 @@
 import { deployment } from '@canopypay/sdk';
 import { type ReactNode, Suspense } from 'react';
-import { type Address, isAddressEqual } from 'viem';
+import { isAddressEqual } from 'viem';
 
-import { type Badges, OrgNav } from '@/components/org-nav';
+import { OrgNav } from '@/components/org-nav';
 import { orgOf, type OrgProps } from '@/lib/org';
-import { getFleet, getPayAttempts, getPayees, getPendingProposals } from '@/lib/queries';
-
-/** Null when the explorer fails: it only decides a dot, so it must not take the tabs down. */
-async function attemptCount(guard: Address): Promise<number | null> {
-  try {
-    const attempts = await getPayAttempts(guard);
-    return attempts.length;
-  } catch {
-    return null;
-  }
-}
-
-/** Red marks in the sidebar: proposals to decide, and the next step of a new organisation. */
-async function badgesOf(guard: Address): Promise<Badges> {
-  const [fleet, payees, attempts, proposals] = await Promise.all([
-    getFleet(guard),
-    getPayees(guard),
-    attemptCount(guard),
-    getPendingProposals(guard),
-  ]);
-  const badges: Badges = { Approvals: proposals.length };
-  if (fleet.length < 2) badges.Agents = true;
-  else if (payees.length === 0) badges.Payees = true;
-  else if (attempts === 0) badges.Payments = true;
-  return badges;
-}
+import { getPendingProposals } from '@/lib/queries';
 
 async function OrgHead({ params }: Readonly<OrgProps>) {
   const target = await orgOf(params);
+  const proposals = await getPendingProposals(target.guard);
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
@@ -44,7 +20,7 @@ async function OrgHead({ params }: Readonly<OrgProps>) {
         )}
       </div>
       <nav aria-label="Organisation" className="mt-6">
-        <OrgNav guard={target.guard} badges={await badgesOf(target.guard)} />
+        <OrgNav guard={target.guard} badges={{ Activity: proposals.length }} />
       </nav>
     </>
   );
