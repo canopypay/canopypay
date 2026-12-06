@@ -16,3 +16,7 @@ next-env.d.ts
 
 # The landing page is built from a licensed template and is deployed by hand.
 apps/web/public/landing.html
+
+# Ponder working files.
+.ponder/
+apps/indexer/generated/

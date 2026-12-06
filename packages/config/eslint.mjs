@@ -19,6 +19,8 @@ export default tseslint.config(
       '**/out/**',
       '**/cache/**',
       '**/broadcast/**',
+      '**/.ponder/**',
+      '**/ponder-env.d.ts',
       '**/generated/**',
       '**/next-env.d.ts',
       'docs/**',
