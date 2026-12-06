@@ -31,7 +31,7 @@ export function OrgNav({ guard, badges }: Readonly<{ guard: string; badges: Badg
     <ul className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-white/5 p-1">
       {SECTIONS.map(({ path, label }) => {
         const href = `${base}${path}`;
-        const isCurrent = pathname === href;
+        const isCurrent = pathname.toLowerCase() === href.toLowerCase();
         const badge = badges[label];
         return (
           <li key={label}>
