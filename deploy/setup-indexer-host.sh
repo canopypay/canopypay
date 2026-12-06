@@ -18,4 +18,6 @@ certbot certonly --webroot -w /home/cuyvps/acme -d "$HOST" \
 
 sudo cp "$HOST.conf" "$SITE"
 sudo nginx -t && sudo systemctl reload nginx
-curl -fsS "https://$HOST/ready" >/dev/null && echo "SETUP_OK https://$HOST"
+# A reload takes a moment; until it lands nginx still answers with the catch-all certificate.
+curl -fsS --retry 5 --retry-delay 2 --retry-all-errors "https://$HOST/ready" >/dev/null &&
+  echo "SETUP_OK https://$HOST"
