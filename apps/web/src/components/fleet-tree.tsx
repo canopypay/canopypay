@@ -34,6 +34,11 @@ async function Member({ member }: Readonly<{ member: FleetMember }>) {
         )}
       </h3>
       {profile.scope !== null && <p className="mt-1 text-xs text-soft">Buys {profile.scope}</p>}
+      {profile.strategy !== null && (
+        <p className="mt-1 truncate text-xs text-soft" title={profile.strategy.text}>
+          Follows {profile.strategy.author}
+        </p>
+      )}
       {profile.skills !== null && profile.skills.length > 0 && (
         <ul className="mt-1.5 flex flex-wrap gap-1" aria-label="Skills">
           {profile.skills.map((skill) => (

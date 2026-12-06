@@ -1,9 +1,12 @@
 import {
   confirm,
+  decideProposal,
+  dnsDecode,
   guardAbi,
   pay,
   payWithSwap,
   readBudget,
+  readPendingProposals,
   refusalFromError,
   remaining,
   type SigningWallet,
@@ -156,7 +159,49 @@ export function createTools({
     }),
   });
 
-  if (childAddress === undefined) return [payTool, budgetTool, swapTool];
+  const listProposalsTool = defineTool({
+    name: 'list_proposals',
+    description: 'List payments from names below yours that wait for a decision.',
+    inputSchema: z.object({}),
+    run: recorded('list_proposals', async () => {
+      const pending = await readPendingProposals(client);
+      return JSON.stringify(
+        pending
+          .map((proposal) => ({
+            id: proposal.id.toString(),
+            agent: dnsDecode(proposal.agentName),
+            payee: dnsDecode(proposal.payeeName),
+            amount: usdc(proposal.amount),
+          }))
+          .filter((proposal) => proposal.agent.endsWith(`.${name}`)),
+      );
+    }),
+  });
+
+  const decideTool = defineTool({
+    name: 'decide_proposal',
+    description:
+      'Approve or reject a waiting payment from a name below yours. The Guard lets you approve ' +
+      'only amounts within your own automatic limit.',
+    inputSchema: z.object({
+      id: z.string().regex(/^\d+$/, 'A proposal id from list_proposals'),
+      decision: z.enum(['approve', 'reject']),
+    }),
+    run: recorded('decide_proposal', async ({ id, decision }) => {
+      try {
+        const hash = await decideProposal(client, wallet, BigInt(id), decision);
+        await confirm(client, hash);
+        return `Proposal ${id}: ${decision}. Transaction ${hash}`;
+      } catch (error) {
+        const refusal = refusalFromError(error);
+        if (refusal === null) throw error;
+        return `Refused by the Guard (${refusal.name}): ${refusal.reason}`;
+      }
+    }),
+  });
+
+  const tools = [payTool, budgetTool, swapTool, listProposalsTool, decideTool];
+  if (childAddress === undefined) return tools;
 
   const spawnTool = defineTool({
     name: 'spawn_agent',
@@ -190,5 +235,5 @@ export function createTools({
     }),
   });
 
-  return [payTool, budgetTool, swapTool, spawnTool];
+  return [...tools, spawnTool];
 }

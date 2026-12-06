@@ -71,6 +71,7 @@ async function run(action: Action, form: FormData, props: ActionFormProps): Prom
           label: fieldOf(form, 'label'),
           childAddress: getAddress(fieldOf(form, 'address')),
           records: {
+            follows: fieldOf(form, 'follows'),
             skills: form
               .getAll('skills')
               .filter((skill) => typeof skill === 'string')
@@ -226,7 +227,7 @@ export function ActionForm(props: Readonly<ActionFormProps>) {
               label="Buys"
               options={SCOPES.map((scope) => ({ value: scope, text: scope }))}
             />
-            <fieldset className="flex gap-4 text-sm">
+            <fieldset className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
               <legend className="mb-1">Can</legend>
               {Object.keys(SKILLS).map((skill) => (
                 <label key={skill} className="flex items-center gap-1.5">
@@ -240,6 +241,15 @@ export function ActionForm(props: Readonly<ActionFormProps>) {
                 </label>
               ))}
             </fieldset>
+            <label className="block text-sm">
+              Follows strategy of
+              <input
+                name="follows"
+                placeholder="name.eth, optional"
+                autoComplete="off"
+                className={INPUT}
+              />
+            </label>
           </>
         );
 
