@@ -224,21 +224,34 @@ export async function readPayees(
   client: PublicClient,
   target: Deployment = deployment,
 ): Promise<{ name: string; address: Address }[]> {
-  const logs = await client.getContractEvents({
-    address: target.guard,
-    abi: guardAbi,
-    eventName: 'PayeeAllowed',
-    fromBlock: target.guardDeployBlock,
-  });
+  const query = { address: target.guard, abi: guardAbi, fromBlock: target.guardDeployBlock };
+  const [allowedLogs, changeLogs] = await Promise.all([
+    client.getContractEvents({ ...query, eventName: 'PayeeAllowed' }),
+    client.getContractEvents({ ...query, eventName: 'PayeeChangeAccepted' }),
+  ]);
+  const logs = [...allowedLogs, ...changeLogs].toSorted((first, second) =>
+    first.blockNumber === second.blockNumber
+      ? first.logIndex - second.logIndex
+      : Number(first.blockNumber - second.blockNumber),
+  );
 
-  // Later events replace earlier ones for the same name.
-  const payees = new Map<string, Address | null>();
-  for (const { args } of logs) {
-    if (args.payeeName === undefined || args.accepted === undefined) continue;
-    payees.set(dnsDecode(args.payeeName), args.allowed === true ? args.accepted : null);
+  // Later events replace earlier ones for the same name; an accepted change moves the pin.
+  const payees = new Map<Hex, { name: string; address: Address | null }>();
+  for (const log of logs) {
+    const { payeeNode, accepted } = log.args;
+    if (payeeNode === undefined || accepted === undefined) continue;
+    if (log.eventName === 'PayeeChangeAccepted') {
+      const payee = payees.get(payeeNode);
+      if (payee !== undefined) payee.address = accepted;
+    } else if (log.args.payeeName !== undefined) {
+      payees.set(payeeNode, {
+        name: dnsDecode(log.args.payeeName),
+        address: log.args.allowed === true ? accepted : null,
+      });
+    }
   }
   const allowed: { name: string; address: Address }[] = [];
-  for (const [name, address] of payees) {
+  for (const { name, address } of payees.values()) {
     if (address !== null) allowed.push({ name, address });
   }
   return allowed;
