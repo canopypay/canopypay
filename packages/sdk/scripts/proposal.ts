@@ -1,18 +1,19 @@
-import { createPublicClient, createWalletClient, formatUnits, http, isHex } from 'viem';
+import { createPublicClient, createWalletClient, formatUnits, isHex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { sepolia } from 'viem/chains';
 
 import { TOKEN_DECIMALS } from '../src/deployment.ts';
 import { refusalFromError } from '../src/errors.ts';
-import { decideProposal, readPendingProposals } from '../src/guard.ts';
+import { confirm, decideProposal, readPendingProposals } from '../src/guard.ts';
 import { dnsDecode } from '../src/names.ts';
+import { sepoliaTransport } from '../src/transport.ts';
 
 /**
  * Lists pending proposals, or decides one with the key of the name above the proposing agent.
  * Usage: pnpm proposal [approve|reject <id>]
  * Environment: APPROVER_PRIVATE_KEY (to decide), SEPOLIA_RPC_URL.
  */
-const transport = http(process.env.SEPOLIA_RPC_URL, { retryCount: 6, retryDelay: 1500 });
+const transport = sepoliaTransport(process.env.SEPOLIA_RPC_URL);
 const client = createPublicClient({ chain: sepolia, transport });
 const [decision, id] = process.argv.slice(2);
 
@@ -38,7 +39,7 @@ if (decision === undefined) {
 
   try {
     const hash = await decideProposal(client, wallet, BigInt(id), decision);
-    await client.waitForTransactionReceipt({ hash, confirmations: 2 });
+    await confirm(client, hash);
     console.info(`Proposal ${id}: ${decision} in ${hash}`);
   } catch (error) {
     const refusal = refusalFromError(error);

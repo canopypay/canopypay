@@ -7,6 +7,7 @@ export { guardAbi } from './generated/guard-abi.ts';
 export {
   allocate,
   type Budget,
+  confirm,
   decideProposal,
   pay,
   payWithSwap,

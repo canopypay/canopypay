@@ -5,6 +5,7 @@ import {
   type Hex,
   parseAbi,
   type PublicClient,
+  type TransactionReceipt,
   type Transport,
   type WalletClient,
 } from 'viem';
@@ -71,6 +72,16 @@ export async function readProposal(
 
 /** A wallet that signs with its own account, such as an agent's key. */
 export type SigningWallet = WalletClient<Transport, Chain, Account>;
+
+/** Public endpoints balance across nodes; a second block keeps the next read from lagging. */
+const CONFIRMATIONS = 2;
+
+/** Waits for a transaction and throws when it reverted: a mined transaction is not a success. */
+export async function confirm(client: PublicClient, hash: Hex): Promise<TransactionReceipt> {
+  const receipt = await client.waitForTransactionReceipt({ hash, confirmations: CONFIRMATIONS });
+  if (receipt.status === 'reverted') throw new Error(`Transaction ${hash} reverted`);
+  return receipt;
+}
 
 /** Proposals still waiting for a decision, oldest first, found from the Guard's own events. */
 export async function readPendingProposals(

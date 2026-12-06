@@ -1,4 +1,4 @@
-import { createPublicClient, http, type PublicClient, zeroAddress } from 'viem';
+import { createPublicClient, type PublicClient, zeroAddress } from 'viem';
 import { sepolia } from 'viem/chains';
 
 import {
@@ -10,6 +10,7 @@ import {
   readFleet,
   refusalFromError,
   resolveText,
+  sepoliaTransport,
   verifyIdentity,
 } from '../src/index.ts';
 
@@ -23,10 +24,7 @@ const UNLISTED_PAYEE = 'vitalik.eth';
 
 const client: PublicClient = createPublicClient({
   chain: sepolia,
-  transport: http(process.env.SEPOLIA_RPC_URL ?? 'https://ethereum-sepolia-rpc.publicnode.com', {
-    retryCount: 5,
-    retryDelay: 1500,
-  }),
+  transport: sepoliaTransport(process.env.SEPOLIA_RPC_URL),
 });
 const guard = { address: deployment.guard, abi: guardAbi } as const;
 

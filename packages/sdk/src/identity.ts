@@ -1,7 +1,7 @@
 import { type Address, type Hex, parseAbi, parseEventLogs, type PublicClient } from 'viem';
 
 import { deployment } from './deployment.ts';
-import type { SigningWallet } from './guard.ts';
+import { confirm, type SigningWallet } from './guard.ts';
 import { dnsEncode, parentName } from './names.ts';
 import { resolveAddress, resolveText } from './resolve.ts';
 import { findRegistry } from './spawn.ts';
@@ -50,7 +50,7 @@ export async function registerIdentity(
     functionName: 'register',
     args: [registrationUri(name)],
   });
-  const receipt = await client.waitForTransactionReceipt({ hash, confirmations: 2 });
+  const receipt = await confirm(client, hash);
   const [registered] = parseEventLogs({
     abi: identityAbi,
     logs: receipt.logs,
@@ -80,7 +80,7 @@ export async function linkIdentity(
     functionName: 'setText',
     args: [dnsEncode(name), registrationKey(agentId), '1'],
   });
-  await client.waitForTransactionReceipt({ hash, confirmations: 2 });
+  await confirm(client, hash);
   return hash;
 }
 

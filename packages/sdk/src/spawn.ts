@@ -10,7 +10,7 @@ import {
 
 import { type Deployment, deployment } from './deployment.ts';
 import { guardAbi } from './generated/guard-abi.ts';
-import { allocate, type SigningWallet } from './guard.ts';
+import { allocate, confirm, type SigningWallet } from './guard.ts';
 import { dnsDecode, dnsEncode, nodeOf } from './names.ts';
 
 /** ENSv2 contracts on Sepolia used to create a subname. */
@@ -23,9 +23,6 @@ const COIN_TYPE_ETH = 60n;
 const NAME_LIFETIME_SECONDS = 300n * 86_400n;
 /** The node simulation underestimates proxy deployments through the factory about fourfold. */
 const PROXY_DEPLOY_GAS = 1_500_000n;
-
-/** Public endpoints balance across nodes; a second block keeps the next read from lagging. */
-const CONFIRMATIONS = 2;
 
 const factoryAbi = parseAbi([
   'function deployProxy(address implementation, uint256 salt, bytes data) returns (address)',
@@ -98,7 +95,7 @@ export async function createName(
   const account = wallet.account;
   const transactions: Hex[] = [];
   const send = async (hash: Hex): Promise<void> => {
-    await client.waitForTransactionReceipt({ hash, confirmations: CONFIRMATIONS });
+    await confirm(client, hash);
     transactions.push(hash);
   };
 
@@ -198,7 +195,7 @@ export async function spawnChild(
     target,
   );
   const hash = await allocate(client, wallet, budget, target);
-  await client.waitForTransactionReceipt({ hash, confirmations: CONFIRMATIONS });
+  await confirm(client, hash);
   return { name, transactions: [...transactions, hash] };
 }
 
@@ -227,21 +224,34 @@ export async function readPayees(
   client: PublicClient,
   target: Deployment = deployment,
 ): Promise<{ name: string; address: Address }[]> {
-  const logs = await client.getContractEvents({
-    address: target.guard,
-    abi: guardAbi,
-    eventName: 'PayeeAllowed',
-    fromBlock: target.guardDeployBlock,
-  });
+  const query = { address: target.guard, abi: guardAbi, fromBlock: target.guardDeployBlock };
+  const [allowedLogs, changeLogs] = await Promise.all([
+    client.getContractEvents({ ...query, eventName: 'PayeeAllowed' }),
+    client.getContractEvents({ ...query, eventName: 'PayeeChangeAccepted' }),
+  ]);
+  const logs = [...allowedLogs, ...changeLogs].toSorted((first, second) =>
+    first.blockNumber === second.blockNumber
+      ? first.logIndex - second.logIndex
+      : Number(first.blockNumber - second.blockNumber),
+  );
 
-  // Later events replace earlier ones for the same name.
-  const payees = new Map<string, Address | null>();
-  for (const { args } of logs) {
-    if (args.payeeName === undefined || args.accepted === undefined) continue;
-    payees.set(dnsDecode(args.payeeName), args.allowed === true ? args.accepted : null);
+  // Later events replace earlier ones for the same name; an accepted change moves the pin.
+  const payees = new Map<Hex, { name: string; address: Address | null }>();
+  for (const log of logs) {
+    const { payeeNode, accepted } = log.args;
+    if (payeeNode === undefined || accepted === undefined) continue;
+    if (log.eventName === 'PayeeChangeAccepted') {
+      const payee = payees.get(payeeNode);
+      if (payee !== undefined) payee.address = accepted;
+    } else if (log.args.payeeName !== undefined) {
+      payees.set(payeeNode, {
+        name: dnsDecode(log.args.payeeName),
+        address: log.args.allowed === true ? accepted : null,
+      });
+    }
   }
   const allowed: { name: string; address: Address }[] = [];
-  for (const [name, address] of payees) {
+  for (const { name, address } of payees.values()) {
     if (address !== null) allowed.push({ name, address });
   }
   return allowed;
