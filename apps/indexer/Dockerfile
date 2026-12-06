@@ -13,8 +13,9 @@ COPY packages/agents/package.json packages/agents/
 COPY packages/config/package.json packages/config/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/sdk/package.json packages/sdk/
+# Low priority, for the reason given in the web Dockerfile.
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
-  pnpm install --frozen-lockfile --store-dir /pnpm-store --filter "@canopypay/indexer..."
+  nice -n 19 pnpm install --frozen-lockfile --store-dir /pnpm-store --filter "@canopypay/indexer..."
 
 COPY packages packages
 COPY apps/indexer apps/indexer

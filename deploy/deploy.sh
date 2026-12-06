@@ -23,18 +23,20 @@ test -f apps/web/public/landing.html
 test -f apps/web/.env.local
 docker network create "$NETWORK" >/dev/null 2>&1 || true
 
+# Both images are built before anything is swapped: a starting indexer and a build compete for
+# the processor, and a starved build gets cancelled.
+docker build -t "$INDEXER" -f apps/indexer/Dockerfile .
+# What runs now is what to go back to, not whatever was built last.
+previous=$(docker inspect -f '{{.Image}}' "$WEB" 2>/dev/null || true)
+docker build -t "$WEB" .
+
 # The indexer starts from an empty store and catches up in under a minute. Until it is ready
 # the web app reads logs from the node, so the indexer never blocks a deploy.
-docker build -t "$INDEXER" -f apps/indexer/Dockerfile .
 docker rm -f "$INDEXER" >/dev/null 2>&1 || true
 indexer_env=()
 if [ -f apps/indexer/.env.local ]; then indexer_env=(--env-file apps/indexer/.env.local); fi
 docker run -d --name "$INDEXER" --network "$NETWORK" --restart unless-stopped \
   -p 127.0.0.1:42069:42069 "${indexer_env[@]}" "$INDEXER" >/dev/null
-
-# What runs now is what to go back to, not whatever was built last.
-previous=$(docker inspect -f '{{.Image}}' "$WEB" 2>/dev/null || true)
-docker build -t "$WEB" .
 
 start_web "$WEB"
 for _ in $(seq 20); do
