@@ -38,7 +38,7 @@ export function ProposalDecision({ id, guard }: Readonly<{ id: string; guard: Ad
   }
 
   return (
-    <div className="mt-auto pt-6">
+    <div>
       <div className="flex gap-2">
         <button
           type="button"
@@ -57,7 +57,7 @@ export function ProposalDecision({ id, guard }: Readonly<{ id: string; guard: Ad
           {pending === 'reject' ? 'Rejecting…' : 'Reject'}
         </button>
       </div>
-      <p aria-live="polite" className="mt-2 min-h-5 text-sm">
+      <p aria-live="polite" className="mt-2 text-sm text-soft empty:hidden">
         {message}
       </p>
     </div>

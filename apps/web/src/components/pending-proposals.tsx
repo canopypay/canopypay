@@ -4,34 +4,41 @@ import type { Address } from 'viem';
 import { formatAmount } from '@/lib/format';
 import { getPendingProposals } from '@/lib/queries';
 
-import { NameCard } from './name-card';
 import { ProposalDecision } from './proposal-decision';
 
 /** Payments above an agent's automatic limit, held until the name above it decides. */
 export async function PendingProposals({ guard }: Readonly<{ guard: Address }>) {
   const proposals = await getPendingProposals(guard);
-  if (proposals.length === 0) {
-    return <p className="text-soft">Nothing is waiting for approval.</p>;
-  }
+  if (proposals.length === 0) return null;
 
   return (
-    <ul className="grid gap-5 md:grid-cols-2">
-      {proposals.map((proposal) => {
-        const agent = dnsDecode(proposal.agentName);
-        return (
-          <li key={proposal.id.toString()}>
-            <NameCard
-              tone="cream"
-              kicker={`Proposal ${proposal.id.toString()}`}
-              title={`${formatAmount(proposal.amount)} USDC`}
-              bubble={`${agent} to ${dnsDecode(proposal.payeeName)}`}
+    <section aria-labelledby="waiting-heading" className="mb-10">
+      <h2 id="waiting-heading" className="text-lg font-medium">
+        Waiting for approval
+      </h2>
+      <ul className="mt-3 grid gap-3">
+        {proposals.map((proposal) => {
+          const agent = dnsDecode(proposal.agentName);
+          return (
+            <li
+              key={proposal.id.toString()}
+              className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-panel p-4"
             >
-              <p className="mt-4 text-sm">{parentName(agent)} decides.</p>
+              <div className="min-w-0">
+                <p className="text-xl leading-none font-medium tabular-nums">
+                  {formatAmount(proposal.amount)}
+                  <span className="text-sm font-normal text-soft"> USDC</span>
+                </p>
+                <p className="mt-2 font-mono text-sm [overflow-wrap:anywhere]">
+                  {agent} <span className="text-soft">to</span> {dnsDecode(proposal.payeeName)}
+                </p>
+                <p className="mt-1 text-xs text-soft">{parentName(agent)} decides</p>
+              </div>
               <ProposalDecision id={proposal.id.toString()} guard={guard} />
-            </NameCard>
-          </li>
-        );
-      })}
-    </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
