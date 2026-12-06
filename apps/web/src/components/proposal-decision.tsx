@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { Address } from 'viem';
 
-import { connectWallet, explain } from '@/lib/wallet';
+import { confirmed, connectWallet, explain } from '@/lib/wallet';
 
 type Decision = 'approve' | 'reject';
 
@@ -17,7 +17,7 @@ async function decide(guard: Address, id: bigint, decision: Decision): Promise<s
     if (target === null) return 'This is not a Canopy Guard.';
 
     const hash = await decideProposal(client, wallet, id, decision, target);
-    await client.waitForTransactionReceipt({ hash, confirmations: 2 });
+    await confirmed(client, hash);
     return decision === 'approve' ? 'Approved and paid.' : 'Rejected.';
   } catch (error) {
     return explain(error);

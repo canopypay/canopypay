@@ -17,10 +17,9 @@ import { ConnectButton } from '@/components/connect-button';
 import { fieldOf } from '@/lib/form';
 import { shortAddress } from '@/lib/format';
 import { useWallet } from '@/lib/use-wallet';
-import { connectWallet, explain } from '@/lib/wallet';
+import { confirmed, connectWallet, explain } from '@/lib/wallet';
 
 const WEEK = 7n * 86_400n;
-const CONFIRMATIONS = 2;
 /** ponytail: public endpoints can serve a block or two behind; a fixed pause, retry on revert if it bites. */
 const ENDPOINT_LAG_MS = 8000;
 /** A name no Guard allows, offered so a visitor can watch a refusal. */
@@ -92,7 +91,7 @@ async function run(action: Action, form: FormData, props: ActionFormProps): Prom
         setTimeout(resolve, ENDPOINT_LAG_MS);
       });
       const hash = await allowPayee(client, wallet, name, target);
-      await client.waitForTransactionReceipt({ hash, confirmations: CONFIRMATIONS });
+      await confirmed(client, hash);
       return `${name} can now be paid.`;
     }
     case 'pay': {
@@ -106,12 +105,12 @@ async function run(action: Action, form: FormData, props: ActionFormProps): Prom
         },
         target,
       );
-      await client.waitForTransactionReceipt({ hash, confirmations: CONFIRMATIONS });
+      await confirmed(client, hash);
       return 'Sent. Above the automatic limit it waits for approval.';
     }
     case 'fund': {
       const hash = await fundTreasury(wallet, amountOf(form, 'amount'), target);
-      await client.waitForTransactionReceipt({ hash, confirmations: CONFIRMATIONS });
+      await confirmed(client, hash);
       return 'Treasury topped up.';
     }
   }
