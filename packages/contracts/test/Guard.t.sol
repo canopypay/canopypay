@@ -89,6 +89,14 @@ contract GuardTest is Test {
         guard.allocate(opsName, researchName, OPS_LIMIT + 1, WEEK, 0);
     }
 
+    function test_Allocate_RevertWhen_AutoLimitExceedsParent() public {
+        vm.prank(ops);
+        vm.expectRevert(
+            abi.encodeWithSelector(IGuard.AutoLimitExceedsParent.selector, OPS_AUTO + 1, OPS_AUTO)
+        );
+        guard.allocate(opsName, researchName, RESEARCH_LIMIT, WEEK, OPS_AUTO + 1);
+    }
+
     function test_Allocate_RevertWhen_ParentHasNoBudget() public {
         bytes memory strangerName = Dns.encode("other", "eth");
         vm.prank(owner);
@@ -142,7 +150,7 @@ contract GuardTest is Test {
 
     function test_Pay_RevertWhen_ParentBudgetIsExhausted() public {
         vm.prank(ops);
-        guard.allocate(opsName, researchName, OPS_LIMIT, WEEK, OPS_LIMIT);
+        guard.allocate(opsName, researchName, OPS_LIMIT, WEEK, OPS_AUTO);
         vm.prank(owner);
         guard.allocate(rootName, opsName, 40e6, WEEK, OPS_AUTO);
 
@@ -271,6 +279,23 @@ contract GuardTest is Test {
         vm.prank(ops);
         vm.expectRevert(abi.encodeWithSelector(IGuard.NotController.selector, rootName.namehash()));
         guard.approve(proposalId);
+    }
+
+    function test_Approve_RevertWhen_AmountIsAboveApproversOwnAutoLimit() public {
+        // Research may hold 300 but pay only 10 alone; ops may pay only 100 alone.
+        vm.prank(ops);
+        guard.allocate(opsName, researchName, 300e6, WEEK, 10e6);
+        vm.prank(research);
+        uint256 id = guard.pay(researchName, datacoName, 200e6);
+
+        vm.prank(ops);
+        vm.expectRevert(abi.encodeWithSelector(IGuard.NotController.selector, opsName.namehash()));
+        guard.approve(id);
+
+        // The root may pay 200 alone, so the owner's approval goes through.
+        vm.prank(owner);
+        guard.approve(id);
+        assertEq(token.balanceOf(dataco), 200e6);
     }
 
     function test_Approve_StillEnforcesBudget() public {

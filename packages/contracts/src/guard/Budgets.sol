@@ -35,6 +35,7 @@ abstract contract Budgets is EnsAuthority, Pausable {
     }
 
     /// @notice Gives `childName` a budget carved from `parentName`. A limit of zero revokes it.
+    /// Neither the limit nor the automatic limit may exceed the parent's.
     /// @dev Callable by the address `parentName` resolves to, or by the owner.
     function allocate(
         bytes calldata parentName,
@@ -50,6 +51,11 @@ abstract contract Budgets is EnsAuthority, Pausable {
 
         if (!EnsName.isDirectChildOf(childName, parentName)) revert NotDirectChild();
         if (limit > parentBudget.limit) revert ExceedsParent(limit, parentBudget.limit);
+        // Without this a name could give a subname it controls a higher automatic limit than
+        // its own, and pay through it with no approval.
+        if (autoLimit > parentBudget.autoLimit) {
+            revert AutoLimitExceedsParent(autoLimit, parentBudget.autoLimit);
+        }
         if (period == 0) revert ZeroPeriod();
 
         bytes32 childNode = childName.namehash();

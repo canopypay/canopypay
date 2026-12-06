@@ -46,6 +46,7 @@ interface IGuard {
     event SwapRouterSet(address router);
 
     error AboveAutoLimit(bytes32 node, uint256 autoLimit);
+    error AutoLimitExceedsParent(uint128 autoLimit, uint128 parentAutoLimit);
     error NoPayeeToken(bytes32 payeeNode);
     error SwapDisabled();
 

@@ -471,6 +471,14 @@ export const guardAbi = [
   },
   {
     type: 'error',
+    name: 'AutoLimitExceedsParent',
+    inputs: [
+      { name: 'autoLimit', type: 'uint128', internalType: 'uint128' },
+      { name: 'parentAutoLimit', type: 'uint128', internalType: 'uint128' },
+    ],
+  },
+  {
+    type: 'error',
     name: 'CooldownActive',
     inputs: [{ name: 'acceptableAt', type: 'uint64', internalType: 'uint64' }],
   },

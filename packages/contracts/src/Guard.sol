@@ -120,9 +120,11 @@ contract Guard is Budgets, Payees {
         if (fee != 0) TOKEN.safeTransfer(feeVault, fee);
     }
 
-    /// @notice Executes a proposal. Callable by the controller of the proposer's parent name.
+    /// @notice Executes a proposal. Callable by the owner, or by the controller of a name above
+    /// the proposer that may itself pay the amount without asking. A name whose own automatic
+    /// limit is lower cannot approve it, or it could approve what it may not pay alone.
     function approve(uint256 id) external whenNotPaused {
-        Proposal memory proposal = _takeProposal(id);
+        Proposal memory proposal = _takeProposal(id, true);
         bytes32 agentNode = proposal.agentName.namehash();
         if (_resolve(proposal.agentName, agentNode) == address(0)) {
             revert AncestorRevoked(agentNode);
@@ -134,7 +136,7 @@ contract Guard is Budgets, Payees {
 
     /// @notice Discards a proposal. Callable by the controller of the proposer's parent name.
     function reject(uint256 id) external {
-        _takeProposal(id);
+        _takeProposal(id, false);
         emit Rejected(id, msg.sender);
     }
 
@@ -201,12 +203,37 @@ contract Guard is Budgets, Payees {
         if (msg.sender != _resolve(agentName, agentNode)) revert NotController(agentNode);
     }
 
-    function _takeProposal(uint256 id) private returns (Proposal memory proposal) {
+    function _takeProposal(uint256 id, bool isApproval) private returns (Proposal memory proposal) {
         proposal = _proposals[id];
         if (proposal.amount == 0) revert UnknownProposal(id);
 
         bytes memory parentName = proposal.agentName.parent();
-        _requireControllerOrOwner(parentName, parentName.namehash());
+        bytes32 parentNode = parentName.namehash();
+        if (isApproval && msg.sender != owner()) {
+            if (!_mayApprove(parentName, parentNode, proposal.amount)) {
+                revert NotController(parentNode);
+            }
+        } else {
+            _requireControllerOrOwner(parentName, parentNode);
+        }
         delete _proposals[id];
+    }
+
+    /// @dev Walks up from the proposer's parent to the root, looking for a name the caller
+    /// controls whose automatic limit covers `amount`.
+    function _mayApprove(bytes memory name, bytes32 node, uint256 amount)
+        private
+        view
+        returns (bool)
+    {
+        while (true) {
+            if (amount <= _budgets[node].autoLimit && msg.sender == _resolve(name, node)) {
+                return true;
+            }
+            if (node == ROOT_NODE) return false;
+            name = name.parent();
+            node = name.namehash();
+        }
+        return false;
     }
 }
