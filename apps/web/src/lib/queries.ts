@@ -44,7 +44,14 @@ async function requireTarget(guard: Address): Promise<Deployment> {
 export async function getFleet(guard: Address): Promise<FleetMember[]> {
   'use cache';
   cacheLife('seconds');
-  return readFleet(client, await requireTarget(guard));
+  const fleet = await readFleet(client, await requireTarget(guard));
+  const now = BigInt(Math.floor(Date.now() / 1000));
+  // The Guard resets `spent` only on the next charge, so a period that ended shows as unspent.
+  return fleet.map((member) =>
+    now < member.budget.periodStart + member.budget.period
+      ? member
+      : { ...member, budget: { ...member.budget, spent: 0n } },
+  );
 }
 
 export async function getPayAttempts(guard: Address): Promise<PayAttempt[]> {
