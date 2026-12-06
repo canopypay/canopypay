@@ -15,6 +15,7 @@ const REASONS: Record<string, string> = {
   UnknownName: 'This name has no budget in the Guard.',
   NotDirectChild: 'The new name is not directly below its parent.',
   ExceedsParent: 'A child cannot be given a larger limit than its parent.',
+  AutoLimitExceedsParent: 'A child cannot pay more on its own than its parent can.',
   OverBudget: 'The payment does not fit in the budget for this period.',
   AncestorRevoked: 'A name above this agent no longer resolves, so the branch is cut off.',
   PayeeNotAllowed: 'The payee name is not on the allow list.',
